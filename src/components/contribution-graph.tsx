@@ -1,11 +1,20 @@
 "use client";
 
 import { format, getDay, parseISO } from "date-fns";
-import { ArrowUpRight } from "lucide-react";
-import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, RotateCw } from "lucide-react";
+import {
+  type PointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { createPortal } from "react-dom";
 
-import type { ContributionCalendar, ContributionLevel } from "@/src/lib/github";
+import { refreshContributionCalendar } from "@/src/actions/github";
+import type { ContributionCalendar, ContributionDay, ContributionLevel } from "@/src/lib/github";
 import { cn } from "@/src/lib/utils";
 
 const LEVELS: ContributionLevel[] = [
@@ -16,45 +25,84 @@ const LEVELS: ContributionLevel[] = [
   "FOURTH_QUARTILE",
 ];
 
-const levelClassName: Record<ContributionLevel, string> = {
-  NONE: "bg-white/5",
-  FIRST_QUARTILE: "bg-primary/30",
-  SECOND_QUARTILE: "bg-primary/55",
-  THIRD_QUARTILE: "bg-primary/80",
-  FOURTH_QUARTILE: "bg-primary",
-};
-
-const WEEKDAY_LABELS = [
-  { label: "Mon", day: 1 },
-  { label: "Wed", day: 3 },
-  { label: "Fri", day: 5 },
+const LEVEL_COLORS = [
+  "rgb(255 255 255 / 0.06)",
+  "color-mix(in srgb, var(--color-primary) 30%, #000)",
+  "color-mix(in srgb, var(--color-primary) 55%, #000)",
+  "color-mix(in srgb, var(--color-primary) 80%, #000)",
+  "var(--color-primary)",
 ];
+
+const TOOLTIP_COLORS = ["#262626", ...LEVEL_COLORS.slice(1)];
+const GLOW_ALPHA = [0, 0.25, 0.42, 0.6, 0.8];
+const MIN_REFRESH_MS = 700;
 
 type Props = {
   calendar: ContributionCalendar;
   username: string;
 };
 
-type HoveredDay = {
+type Cell = {
   date: string;
   count: number;
-  x: number;
-  y: number;
+  level: number;
+  delay?: number;
+  glow?: { alpha: number; duration: number; delay: number };
 };
 
-function getMonthLabels(calendar: ContributionCalendar) {
-  const labels: { label: string; week: number }[] = [];
+type Week = { label: string; cells: (Cell | null)[] };
+
+type HoveredDay = Cell & { x: number; y: number };
+
+function hash(value: string) {
+  let result = 0;
+  for (let i = 0; i < value.length; i++) result = (result * 31 + value.charCodeAt(i)) >>> 0;
+  return result;
+}
+
+function buildWeeks(calendar: ContributionCalendar): Week[] {
+  const days: ContributionDay[] = calendar.weeks.flatMap((week) => week.contributionDays);
+  const active = days.filter((day) => day.contributionCount > 0);
+  const step = active.length ? Math.min(26, Math.max(5, 2200 / active.length)) : 0;
+  const order = new Map(active.map((day, index) => [day.date, index]));
+
   let previousMonth = -1;
-  calendar.weeks.forEach((week, index) => {
+  return calendar.weeks.map((week) => {
+    const cells: (Cell | null)[] = Array(7).fill(null);
+    let label = "";
+
+    week.contributionDays.forEach((day) => {
+      const date = parseISO(day.date);
+      const level = LEVELS.indexOf(day.contributionLevel);
+      const index = order.get(day.date);
+      const seed = hash(day.date);
+      cells[getDay(date)] = {
+        date: day.date,
+        count: day.contributionCount,
+        level,
+        delay: index === undefined ? undefined : Math.round(140 + index * step),
+        glow:
+          level >= 2 && seed % 11 === 0
+            ? {
+                alpha: GLOW_ALPHA[level],
+                duration: 7000 + (seed % 7000),
+                delay: (seed >>> 4) % 8000,
+              }
+            : undefined,
+      };
+    });
+
     const firstDay = week.contributionDays[0];
-    if (!firstDay) return;
-    const date = parseISO(firstDay.date);
-    if (date.getMonth() === previousMonth) return;
-    previousMonth = date.getMonth();
-    labels.push({ label: format(date, "MMM"), week: index });
+    if (firstDay && getDay(parseISO(firstDay.date)) === 0) {
+      const month = parseISO(firstDay.date).getMonth();
+      if (month !== previousMonth) {
+        previousMonth = month;
+        label = format(parseISO(firstDay.date), "MMM");
+      }
+    }
+
+    return { label, cells };
   });
-  if (labels.length > 1 && labels[1].week - labels[0].week < 3) labels.shift();
-  return labels;
 }
 
 function describe(count: number) {
@@ -62,11 +110,39 @@ function describe(count: number) {
   return `${count} contribution${count === 1 ? "" : "s"}`;
 }
 
-export default function ContributionGraph({ calendar, username }: Props) {
+export default function ContributionGraph({ calendar: initialCalendar, username }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const [calendar, setCalendar] = useState(initialCalendar);
+  const [cycle, setCycle] = useState(0);
+  const [refreshing, startRefresh] = useTransition();
+  const weeks = useMemo(() => buildWeeks(calendar), [calendar]);
+  const [revealed, setRevealed] = useState(false);
   const [hovered, setHovered] = useState<HoveredDay | null>(null);
-  const [tooltipLeft, setTooltipLeft] = useState(0);
-  const monthLabels = getMonthLabels(calendar);
+  const [tooltip, setTooltip] = useState({ left: 0, arrow: 0 });
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setRevealed(true);
+        observer.disconnect();
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (scroller && window.matchMedia("(max-width: 767px)").matches) {
+      scroller.scrollLeft = scroller.scrollWidth;
+    }
+  }, []);
 
   useEffect(() => {
     if (!hovered) return;
@@ -82,73 +158,51 @@ export default function ContributionGraph({ calendar, username }: Props) {
   useLayoutEffect(() => {
     if (!hovered || !tooltipRef.current) return;
     const width = tooltipRef.current.offsetWidth;
-    const margin = 8;
-    setTooltipLeft(
-      Math.min(Math.max(hovered.x - width / 2, margin), window.innerWidth - width - margin)
+    const margin = 12;
+    const left = Math.min(
+      Math.max(hovered.x - width / 2, margin),
+      window.innerWidth - width - margin
     );
+    setTooltip({ left, arrow: Math.min(Math.max(hovered.x - left, 10), width - 10) });
   }, [hovered]);
 
-  const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => {
-    const cell = (event.target as HTMLElement).closest<HTMLElement>("[data-date]");
-    if (!cell) return;
-    const rect = cell.getBoundingClientRect();
-    setHovered({
-      date: cell.dataset.date!,
-      count: Number(cell.dataset.count),
-      x: rect.left + rect.width / 2,
-      y: rect.top,
+  const refresh = () => {
+    setHovered(null);
+    startRefresh(async () => {
+      const [next] = await Promise.all([
+        refreshContributionCalendar(),
+        new Promise((resolve) => setTimeout(resolve, MIN_REFRESH_MS)),
+      ]);
+      if (next) setCalendar(next);
+      setCycle((value) => value + 1);
     });
   };
 
-  return (
-    <div className="mx-auto mb-10 w-full max-w-3xl">
-      <div
-        role="img"
-        aria-label={`${calendar.totalContributions} GitHub contributions in the last year`}
-        className="grid gap-[2px] sm:gap-[3px]"
-        style={{ gridTemplateColumns: `auto repeat(${calendar.weeks.length}, minmax(0, 1fr))` }}
-        onPointerOver={handlePointerOver}
-        onPointerLeave={() => setHovered(null)}
-      >
-        {monthLabels.map(({ label, week }) => (
-          <span
-            key={`${label}-${week}`}
-            className="pb-1 text-left text-[9px] leading-none whitespace-nowrap text-white/50 sm:text-xs"
-            style={{ gridColumn: `${week + 2} / span 3`, gridRow: 1 }}
-          >
-            {label}
-          </span>
-        ))}
-        {WEEKDAY_LABELS.map(({ label, day }) => (
-          <span
-            key={label}
-            className="self-center pr-1.5 text-left text-[9px] leading-none text-white/50 sm:pr-2 sm:text-xs"
-            style={{ gridColumn: 1, gridRow: day + 2 }}
-          >
-            {label}
-          </span>
-        ))}
-        {calendar.weeks.map((week, weekIndex) =>
-          week.contributionDays.map((day) => (
-            <span
-              key={day.date}
-              data-date={day.date}
-              data-count={day.contributionCount}
-              className={cn(
-                "aspect-square rounded-[2px] transition-transform duration-150",
-                levelClassName[day.contributionLevel],
-                hovered?.date === day.date && "scale-150 ring-1 ring-white/80"
-              )}
-              style={{ gridColumn: weekIndex + 2, gridRow: getDay(parseISO(day.date)) + 2 }}
-            />
-          ))
-        )}
-      </div>
+  const findCell = (date: string) => {
+    for (const week of weeks) {
+      const cell = week.cells.find((item) => item?.date === date);
+      if (cell) return cell;
+    }
+    return null;
+  };
 
-      <div className="mt-3 flex flex-col items-center gap-2 text-sm text-white/60 sm:flex-row sm:justify-between">
+  const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => {
+    const element = (event.target as HTMLElement).closest<HTMLElement>("[data-date]");
+    if (!element) return;
+    const cell = findCell(element.dataset.date!);
+    if (!cell) return;
+    const rect = element.getBoundingClientRect();
+    setHovered({ ...cell, x: rect.left + rect.width / 2, y: rect.top });
+  };
+
+  return (
+    <div ref={rootRef} className="mx-auto mb-10 w-full max-w-3xl px-6 text-left md:px-0">
+      <div className="mb-2 flex items-center justify-between gap-4 font-mono text-xs text-white/55 tabular-nums md:text-[13px]">
         <p>
-          {calendar.totalContributions.toLocaleString("en-US")} contributions in the last year
-          <span className="mx-2 text-white/30">·</span>
+          <span className="hidden sm:inline">GitHub activity · </span>
+          {calendar.totalContributions.toLocaleString("en-US")} contributions
+        </p>
+        <div className="flex items-center gap-4">
           <a
             href={`https://github.com/${username}`}
             target="_blank"
@@ -158,14 +212,96 @@ export default function ContributionGraph({ calendar, username }: Props) {
             @{username}
             <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
-        </p>
-        <div className="flex items-center gap-1 text-xs text-white/50" aria-hidden="true">
-          Less
-          {LEVELS.map((level) => (
-            <span key={level} className={cn("size-2.5 rounded-[2px]", levelClassName[level])} />
-          ))}
-          More
+
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={refreshing}
+            aria-label="Refresh GitHub activity"
+            title="Refresh"
+            className="group/refresh hover:text-primary focus-visible:outline-primary inline-flex items-center gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
+          >
+            <RotateCw
+              aria-hidden="true"
+              className={cn(
+                "size-3.5 transition-transform duration-500 group-hover/refresh:rotate-90",
+                refreshing && "animate-spin"
+              )}
+            />
+          </button>
         </div>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        role="img"
+        aria-label={`${calendar.totalContributions} GitHub contributions in the last year`}
+        data-revealed={revealed}
+        className="overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,transparent,#000_2.5rem)] md:overflow-x-hidden [&::-webkit-scrollbar]:hidden"
+        onPointerOver={handlePointerOver}
+        onPointerLeave={() => setHovered(null)}
+      >
+        <div
+          key={cycle}
+          className={cn(
+            "flex gap-1 pt-2 pr-5 transition-opacity duration-300",
+            refreshing && "opacity-40"
+          )}
+        >
+          {weeks.map((week, weekIndex) => (
+            <div
+              key={weekIndex}
+              className="flex w-[0.6rem] flex-none flex-col gap-1 md:w-auto md:min-w-0 md:flex-1"
+            >
+              <span
+                aria-hidden="true"
+                className="block h-4 font-mono text-[10px] leading-4 whitespace-nowrap text-white/50"
+              >
+                {week.label}
+              </span>
+              {week.cells.map((cell, dayIndex) =>
+                cell ? (
+                  <div
+                    key={cell.date}
+                    data-date={cell.date}
+                    className={cn(
+                      "aspect-square w-full cursor-pointer rounded-[0.2rem] transition-shadow duration-150",
+                      cell.level > 0 && "contrib-cell",
+                      cell.glow && "contrib-shimmer",
+                      hovered?.date === cell.date && "ring-1 ring-white/70"
+                    )}
+                    style={
+                      {
+                        backgroundColor: LEVEL_COLORS[cell.level],
+                        animationDelay: cell.delay === undefined ? undefined : `${cell.delay}ms`,
+                        "--glow-a": cell.glow?.alpha,
+                        "--shimmer-dur": cell.glow ? `${cell.glow.duration}ms` : undefined,
+                        "--shimmer-delay": cell.glow ? `${cell.glow.delay}ms` : undefined,
+                      } as React.CSSProperties
+                    }
+                  />
+                ) : (
+                  <div key={`empty-${dayIndex}`} className="aspect-square w-full" />
+                )
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className="mt-2 flex items-center justify-end gap-1 font-mono text-[10px] text-white/50"
+        aria-hidden="true"
+      >
+        Less
+        {LEVEL_COLORS.map((color) => (
+          <span
+            key={color}
+            className="size-2.5 rounded-[0.15rem]"
+            style={{ backgroundColor: color }}
+          />
+        ))}
+        More
       </div>
 
       {hovered &&
@@ -173,15 +309,25 @@ export default function ContributionGraph({ calendar, username }: Props) {
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="pointer-events-none fixed z-50 -translate-y-full rounded-md border border-white/10 bg-neutral-900/95 px-3 py-2 text-xs whitespace-nowrap text-white/70 shadow-lg shadow-black/50 backdrop-blur"
-            style={{ left: tooltipLeft, top: hovered.y - 8 }}
+            className={cn(
+              "pointer-events-none fixed z-50 -translate-y-full rounded-md px-2.5 py-1 font-mono text-xs whitespace-nowrap shadow-[0_8px_24px_rgb(0_0_0/0.5)]",
+              hovered.level >= 3 ? "text-black" : "text-white"
+            )}
+            style={{
+              left: tooltip.left,
+              top: hovered.y - 10,
+              backgroundColor: TOOLTIP_COLORS[hovered.level],
+            }}
           >
+            {describe(hovered.count)} · {format(parseISO(hovered.date), "MMM d")}
             <span
-              className={cn("font-semibold", hovered.count > 0 ? "text-primary" : "text-white")}
-            >
-              {describe(hovered.count)}
-            </span>{" "}
-            on {format(parseISO(hovered.date), "EEEE, d MMM yyyy")}
+              aria-hidden="true"
+              className="absolute top-full size-2 -translate-x-1/2 -translate-y-1 rotate-45"
+              style={{
+                left: tooltip.arrow,
+                backgroundColor: TOOLTIP_COLORS[hovered.level],
+              }}
+            />
           </div>,
           document.body
         )}

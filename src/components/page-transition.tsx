@@ -4,13 +4,27 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useRef } from "react";
 
+import { preloaderWillPlay } from "@/src/components/preloader";
+
 gsap.registerPlugin(useGSAP);
 
-export default function PageTransition({ children }: { children: React.ReactNode }) {
+type Props = {
+  children: React.ReactNode;
+  skipWhenPreloading?: boolean;
+};
+
+export default function PageTransition({ children, skipWhenPreloading = false }: Props) {
   const scope = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<boolean | null>(null);
 
   useGSAP(
     () => {
+      skipRef.current ??= skipWhenPreloading && preloaderWillPlay();
+      if (skipRef.current) {
+        gsap.set(".page-transition", { yPercent: -100 });
+        return;
+      }
+
       const timeline = gsap.timeline();
 
       timeline

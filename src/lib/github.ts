@@ -39,7 +39,10 @@ const QUERY = `
   }
 `;
 
-export async function getContributionCalendar(login: string): Promise<ContributionCalendar | null> {
+export async function getContributionCalendar(
+  login: string,
+  { fresh = false }: { fresh?: boolean } = {}
+): Promise<ContributionCalendar | null> {
   if (!env.githubToken) return null;
   try {
     const res = await fetch("https://api.github.com/graphql", {
@@ -49,7 +52,7 @@ export async function getContributionCalendar(login: string): Promise<Contributi
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ query: QUERY, variables: { login } }),
-      next: { revalidate: 86400 },
+      ...(fresh ? { cache: "no-store" as const } : { next: { revalidate: 86400 } }),
     });
     if (!res.ok) throw new Error(`GitHub responded with ${res.status}`);
     const json = await res.json();

@@ -75,6 +75,62 @@
   will-change: transform;
 }
 
+@keyframes contrib-reveal {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes contrib-shimmer {
+  0%,
+  86%,
+  to {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+}
+
+.contrib-cell {
+  position: relative;
+  animation: contrib-reveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both paused;
+}
+
+.contrib-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 8px 1px
+    color-mix(in srgb, var(--color-primary) calc(var(--glow-a) * 65%), transparent);
+  animation: contrib-shimmer var(--shimmer-dur, 10s) ease-in-out var(--shimmer-delay, 0s) infinite
+    paused;
+}
+
+[data-revealed="true"] .contrib-cell,
+[data-revealed="true"] .contrib-shimmer::after {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-cell,
+  .contrib-shimmer::after {
+    animation: none;
+  }
+}
+
 @keyframes float {
   0%,
   100% {
@@ -128,6 +184,110 @@
 .markdown-body pre,
 .markdown-body pre * {
   font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.markdown-body.article-body {
+  font-family: inherit;
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.markdown-body.article-body > :first-child {
+  margin-top: 0 !important;
+}
+
+.markdown-body.article-body :is(h1, h2, h3, h4) {
+  margin-top: 2.4em;
+  margin-bottom: 0.7em;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.markdown-body.article-body h1 {
+  font-size: 2rem;
+}
+
+.markdown-body.article-body h2 {
+  font-size: 1.625rem;
+}
+
+.markdown-body.article-body h3 {
+  font-size: 1.3rem;
+}
+
+.markdown-body.article-body a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.markdown-body.article-body a:hover {
+  text-decoration-color: currentColor;
+}
+
+.markdown-body.article-body strong {
+  color: #fff;
+}
+
+.markdown-body.article-body :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.85em;
+}
+
+.markdown-body.article-body li::marker {
+  color: var(--color-primary);
+}
+
+.markdown-body.article-body blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--color-primary);
+  color: rgb(255 255 255 / 0.6);
+}
+
+.markdown-body.article-body hr {
+  height: 1px;
+  border: 0;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.markdown-body.article-body table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.markdown-body.article-body table tr:nth-child(n) {
+  border: 0;
+  background: transparent;
+}
+
+.markdown-body.article-body table :is(th, td) {
+  padding: 0.75rem 1.5rem 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown-body.article-body table th {
+  color: rgb(255 255 255 / 0.5);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.markdown-body.article-body table :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .editor-container {

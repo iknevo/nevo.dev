@@ -112,7 +112,7 @@ export default function AboutMe() {
           </div>
         </div>
 
-        <p className="cursor slide-up-and-fade font-anton mt-24 text-center text-4xl leading-[1.05] text-balance uppercase sm:text-5xl md:mt-32 lg:text-7xl">
+        <p className="cursor slide-up-and-fade font-anton mt-24 text-center text-4xl leading-[1.05] text-balance uppercase sm:text-5xl lg:text-7xl">
           <span className="text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.85)] md:[-webkit-text-stroke:1.5px_rgb(255_255_255/0.85)]">
             I can&apos;t stop
           </span>{" "}
