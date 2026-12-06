@@ -1,124 +1,149 @@
-import { ArrowUpRight } from "lucide-react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import Image from "next/image";
+import { useRef } from "react";
 
 import TransitionLink from "@/src/components/transition-link";
 import { PROJECT_CARD_SKILLS_COUNT } from "@/src/config/constants";
-import { cn } from "@/src/lib/utils";
 import { ProjectResponse } from "@/src/types";
 
 interface Props {
   index: number;
   project: ProjectResponse;
-  active: boolean;
-  onPreview: (index: number) => void;
+  onEnter: (index: number) => void;
+  onLeave: () => void;
+  onNavigate: () => void;
 }
 
-const EASE_OUT_EXPO = "ease-[cubic-bezier(0.16,1,0.3,1)]";
+gsap.registerPlugin(useGSAP);
 
-const saveScroll = () => {
-  sessionStorage.setItem("projects-scroll-y", String(window.scrollY));
-};
+export default function Project({ index, project, onEnter, onLeave, onNavigate }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
-export default function Project({ index, project, active, onPreview }: Props) {
-  const href = `/projects/${project.slug}`;
+  useGSAP(
+    () => () => {
+      timelineRef.current?.kill();
+    },
+    { scope: svgRef }
+  );
+
+  const drawIcon = () => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    timelineRef.current?.kill();
+
+    const paths = Array.from(svg.querySelectorAll("path"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      gsap.set(svg, { autoAlpha: 1 });
+      return;
+    }
+
+    paths.forEach((path) => {
+      const length = path.getTotalLength();
+      gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+    });
+
+    timelineRef.current = gsap
+      .timeline()
+      .set(svg, { autoAlpha: 1 })
+      .to(paths[0], { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" })
+      .to(paths[1], { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, "<0.2")
+      .to(paths[2], { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" });
+  };
+
+  const hideIcon = () => {
+    timelineRef.current?.kill();
+    timelineRef.current = null;
+    if (svgRef.current) gsap.set(svgRef.current, { autoAlpha: 0 });
+  };
+
+  const stack = project.techStack.slice(0, PROJECT_CARD_SKILLS_COUNT);
 
   return (
-    // The row (header + panel) is the hover/focus target, so the cursor stays inside the row it
-    // just opened even while the rows around it change height. onFocus bubbles from the link.
-    <div
-      data-index={index}
-      aria-current={active ? "true" : undefined}
-      onMouseEnter={() => onPreview(index)}
-      onFocus={() => onPreview(index)}
-      className="project-item relative border-b border-white/[0.07] last:border-b-0"
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "bg-primary pointer-events-none absolute top-0 left-0 h-full w-[2px] origin-top rounded-full transition-transform duration-500",
-          EASE_OUT_EXPO,
-          active ? "scale-y-100" : "scale-y-0"
-        )}
-      />
-
+    <li className="project-item">
       <TransitionLink
-        href={href}
-        onClick={saveScroll}
-        className={cn(
-          "group focus-visible:outline-primary flex w-full items-center gap-4 py-3 pl-5 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 sm:py-3.5",
-          active ? "text-white" : "text-white/45 hover:text-white"
-        )}
+        href={`/projects/${project.slug}`}
+        onClick={onNavigate}
+        onMouseEnter={() => {
+          onEnter(index);
+          drawIcon();
+        }}
+        onMouseLeave={() => {
+          onLeave();
+          hideIcon();
+        }}
+        onFocus={drawIcon}
+        onBlur={hideIcon}
+        className="group no-cursor focus-visible:outline-primary block border-b border-white/10 py-7 transition-opacity duration-500 focus-visible:opacity-100! focus-visible:outline-2 focus-visible:outline-offset-4 pointer-fine:py-5 pointer-fine:group-hover/projects:opacity-30 pointer-fine:group-has-[a:focus-visible]/projects:opacity-30 pointer-fine:hover:opacity-100!"
       >
-        <span
-          className={cn(
-            "font-mono text-[10px] tracking-[0.12em] transition-colors duration-300 sm:text-[11px]",
-            active ? "text-primary" : "text-white/40"
-          )}
-        >
-          {(index + 1).toString().padStart(2, "0")}
-        </span>
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-lg leading-[1.15] font-medium tracking-[-0.035em] transition-transform duration-500 sm:text-xl xl:text-2xl",
-            EASE_OUT_EXPO,
-            active && "translate-x-2"
-          )}
-        >
-          {project.name}
-        </span>
-        <span
-          className={cn(
-            "font-mono text-[11px] tracking-[0.08em] transition-colors duration-300",
-            active ? "text-white/70" : "text-white/35"
-          )}
-        >
-          {project.year}
-        </span>
-        <ArrowUpRight
-          aria-hidden="true"
-          className={cn(
-            "text-primary size-[18px] shrink-0 transition-[opacity,translate] duration-500",
-            EASE_OUT_EXPO,
-            active ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0"
-          )}
-        />
-      </TransitionLink>
+        <div className="overflow-hidden rounded-lg border border-white/10 pointer-fine:hidden">
+          <Image
+            src={project.thumbnail}
+            alt={`${project.name} preview`}
+            width={1600}
+            height={1000}
+            sizes="100vw"
+            className="block h-auto w-full transition-transform duration-300 group-active:scale-[1.02]"
+          />
+        </div>
 
-      {/* Expands with the grid-rows trick: animates to the content's height without measuring. */}
-      <div
-        inert={!active}
-        className={cn(
-          "grid transition-[grid-template-rows] duration-500 motion-reduce:transition-none",
-          EASE_OUT_EXPO,
-          active ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-        )}
-      >
-        <div className="min-h-0 overflow-hidden">
-          <div
-            className={cn(
-              "pb-5 pl-5 transition-[opacity,translate] duration-500 motion-reduce:transition-none",
-              EASE_OUT_EXPO,
-              active ? "translate-y-0 opacity-100 delay-100" : "-translate-y-1 opacity-0"
-            )}
-          >
-            <p className="line-clamp-3 max-w-md text-sm leading-relaxed text-white/70">
-              {project.description}
-            </p>
+        <div className="mt-4 mb-2.5 flex items-center justify-between font-mono text-xs text-white/50 pointer-fine:hidden">
+          <span className="group-active:text-primary transition-colors">
+            _{(index + 1).toString().padStart(2, "0")}.
+          </span>
+          <span>{project.year}</span>
+        </div>
 
-            {project.techStack.length > 0 && (
-              <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
-                {project.techStack.slice(0, PROJECT_CARD_SKILLS_COUNT).map((tech) => (
-                  <li
-                    key={tech}
-                    className="font-mono text-[11px] font-medium tracking-[0.08em] text-white/50"
-                  >
+        <div className="flex items-start gap-6">
+          <span className="group-hover:text-primary group-focus-visible:text-primary hidden pt-1 font-mono text-sm text-white/50 transition-colors duration-500 pointer-fine:block">
+            _{(index + 1).toString().padStart(2, "0")}.
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="font-anton flex items-center gap-4 text-3xl leading-none uppercase sm:text-4xl lg:text-5xl">
+              <span className="from-primary min-w-0 bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right break-words text-transparent transition-[background-position] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-left group-focus-visible:bg-left motion-reduce:transition-none">
+                {project.name}
+              </span>
+              <svg
+                ref={svgRef}
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="invisible hidden size-6 shrink-0 text-white opacity-0 sm:size-8 pointer-fine:block"
+              >
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <path d="M10 14 21 3" />
+                <path d="M15 3h6v6" />
+              </svg>
+            </h3>
+
+            {stack.length > 0 && (
+              <ul className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/70 sm:text-base pointer-fine:mt-3">
+                {stack.map((tech, i) => (
+                  <li key={tech} className="flex items-center gap-3">
                     {tech}
+                    {i !== stack.length - 1 && (
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-white/30" />
+                    )}
                   </li>
                 ))}
               </ul>
             )}
           </div>
+
+          <span className="hidden pt-1 font-mono text-sm text-white/50 pointer-fine:block">
+            {project.year}
+          </span>
         </div>
-      </div>
-    </div>
+      </TransitionLink>
+    </li>
   );
 }

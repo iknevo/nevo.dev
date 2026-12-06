@@ -18,6 +18,7 @@ export enum STACK_SORT {
 }
 
 export const PROJECT_CARD_SKILLS_COUNT = 3;
+export const PROJECTS_INITIAL_COUNT = 4;
 
 export const STACK_TYPE_OPTIONS = [
   { value: STACK.frontend, label: "Front-End" },

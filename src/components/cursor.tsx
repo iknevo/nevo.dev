@@ -29,18 +29,20 @@ export default function Cursor() {
   }
 
   return (
-    <AnimatedCursor
-      innerSize={10}
-      outerSize={50}
-      showSystemCursor
-      color="255,255,255"
-      outerAlpha={1}
-      innerScale={1}
-      outerScale={3.5}
-      trailingSpeed={5}
-      clickables={["a:not(.no-cursor)", "button:not(.no-cursor)", ".cursor"]}
-      outerStyle={{ mixBlendMode: "exclusion" }}
-      innerStyle={{ mixBlendMode: "exclusion" }}
-    />
+    <div className="transition-opacity duration-200 [.cursor-hidden_&]:opacity-0">
+      <AnimatedCursor
+        innerSize={10}
+        outerSize={50}
+        showSystemCursor
+        color="255,255,255"
+        outerAlpha={1}
+        innerScale={1}
+        outerScale={3.5}
+        trailingSpeed={5}
+        clickables={["a:not(.no-cursor)", "button:not(.no-cursor)", ".cursor"]}
+        outerStyle={{ mixBlendMode: "exclusion" }}
+        innerStyle={{ mixBlendMode: "exclusion" }}
+      />
+    </div>
   );
 }
