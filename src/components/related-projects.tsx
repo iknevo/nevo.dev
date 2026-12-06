@@ -63,14 +63,14 @@ function ProjectNavigation({
           aria-label={`Go to previous project: ${previousProject.name}`}
           className="group focus-visible:text-primary flex min-w-0 flex-col gap-2 py-5 pr-6 text-left transition-colors focus-visible:outline-none"
         >
-          <span className="group-hover:text-primary flex items-center gap-2 text-[10px] tracking-[0.18em] text-white/45 uppercase transition-colors">
+          <span className="group-hover:text-primary flex items-center gap-2 font-mono text-xs text-white/45 transition-colors">
             <ArrowLeft
               className="size-3.5 shrink-0 transition-transform group-hover:-translate-x-1"
               aria-hidden="true"
             />
             Previous
           </span>
-          <span className="group-hover:text-primary truncate text-base text-white/90 transition-colors sm:text-lg">
+          <span className="group-hover:text-primary font-anton truncate text-2xl text-white/90 uppercase transition-colors sm:text-3xl">
             {previousProject.name}
           </span>
         </TransitionLink>
@@ -83,14 +83,14 @@ function ProjectNavigation({
           aria-label={`Go to next project: ${nextProject.name}`}
           className={`group focus-visible:text-primary flex min-w-0 flex-col items-end gap-2 py-5 pl-6 text-right transition-colors focus-visible:outline-none ${previousProject ? "border-l border-white/15 max-sm:border-t max-sm:border-l-0 max-sm:pt-4" : ""}`}
         >
-          <span className="group-hover:text-primary flex items-center gap-2 text-[10px] tracking-[0.18em] text-white/45 uppercase transition-colors">
+          <span className="group-hover:text-primary flex items-center gap-2 font-mono text-xs text-white/45 transition-colors">
             Next
             <ArrowRight
               className="size-3.5 shrink-0 transition-transform group-hover:translate-x-1"
               aria-hidden="true"
             />
           </span>
-          <span className="group-hover:text-primary truncate text-base text-white/90 transition-colors sm:text-lg">
+          <span className="group-hover:text-primary font-anton truncate text-2xl text-white/90 uppercase transition-colors sm:text-3xl">
             {nextProject.name}
           </span>
         </TransitionLink>
