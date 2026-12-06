@@ -217,7 +217,13 @@ export default function Navbar() {
                       EASE_OUT_EXPO
                     )}
                   >
-                    <span className="block text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.75)]">
+                    <span
+                      className={cn(
+                        "block text-transparent transition-[clip-path] duration-500 [-webkit-text-stroke:1.5px_rgb(255_255_255/0.75)] group-hover:[clip-path:inset(0_0_0_100%)] group-focus-visible:[clip-path:inset(0_0_0_100%)] motion-reduce:transition-none",
+                        EASE_OUT_EXPO,
+                        current ? "[clip-path:inset(0_0_0_100%)]" : "[clip-path:inset(0_0_0_0)]"
+                      )}
+                    >
                       {link.name}
                     </span>
                     <span
