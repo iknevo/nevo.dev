@@ -8,7 +8,7 @@ import Stack from "@/src/components/stack";
 import { getProfile } from "@/src/lib/server-api";
 
 export const metadata: Metadata = {
-  title: "Front-End Developer",
+  title: "Full Stack Developer",
   alternates: { canonical: "/" },
 };
 

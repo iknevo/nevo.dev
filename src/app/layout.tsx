@@ -29,27 +29,27 @@ const anton = Anton({
 export const metadata: Metadata = {
   title: {
     template: "NEVO | %s",
-    default: "NEVO | Front-End Developer",
+    default: "NEVO | Full Stack Developer",
   },
   description:
-    "Front-End developer building modern, responsive web applications and portfolios for the web. This is the personal portfolio of Ahmed (NEVO) Abdelhafiez.",
+    "Full stack developer building modern, scalable web applications and portfolios for the web. This is the personal portfolio of Ahmed (NEVO) Abdelhafiez.",
   metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
   openGraph: {
-    title: "NEVO | Front-End Developer",
+    title: "NEVO | Full Stack Developer",
     description:
-      "Front-End developer building modern, responsive web applications and portfolios for the web.",
+      "Full stack developer building modern, scalable web applications and portfolios for the web.",
     url: "/",
     siteName: "NEVO",
     images: [
-      { url: "/og.png", width: 1200, height: 630, alt: "Ahmed Abdlehafiez Front-End developer" },
+      { url: "/og.png", width: 1200, height: 630, alt: "Ahmed Abdelhafiez, Full Stack Developer" },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "NEVO | Front-End Developer",
+    title: "NEVO | Full Stack Developer",
     description:
-      "Front-End developer building modern, responsive web applications and portfolios for the web.",
+      "Full stack developer building modern, scalable web applications and portfolios for the web.",
     images: ["/og.png"],
   },
 };

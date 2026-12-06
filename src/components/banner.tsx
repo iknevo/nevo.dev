@@ -69,24 +69,23 @@ export default function Banner({ profile }: Props) {
   return (
     <section id="banner" className="relative">
       <div
-        className="container flex min-h-svh justify-center gap-10 max-lg:flex-col max-md:pb-10 lg:items-end lg:justify-between lg:gap-0"
+        className="container flex min-h-svh justify-center gap-14 max-lg:flex-col max-md:pb-24 lg:items-end lg:justify-between lg:gap-0"
         ref={containerRef}
       >
-        <div className="max-w-[544px] flex-col items-start justify-center self-center pt-12 max-lg:flex sm:pt-20 md:pt-0">
+        <div className="max-w-[544px] flex-col items-start justify-center self-center pt-28 max-lg:flex md:pt-0">
           {profile && <ProfileStatus profile={profile} />}
           <h1
-            className="banner-title slide-up-and-fade leading-[1]"
-            style={{ fontSize: "clamp(2.8rem, 8vw, 5rem)" }}
+            className="banner-title slide-up-and-fade font-anton mb-6 flex flex-col leading-[0.92] uppercase"
+            style={{ fontSize: "clamp(3rem, 14vw, 7.5rem)" }}
           >
-            <span className="text-primary cursor">FRONTEND</span>
-            <br /> <span className="cursor lg:ml-3">DEVELOPER</span>
+            <span className="text-primary cursor">Full-Stack</span>
+            <span className="cursor text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.9)] md:[-webkit-text-stroke:2px_rgb(255_255_255/0.9)]">
+              Developer
+            </span>
           </h1>
           <ShinyText
             className="slide-up-and-fade cursor text-lg md:text-xl"
-            text="
-            Hi! I'm Ahmed also known as NEVO. A Frontend Developer with hands-on experience through
-            building high-performance, scalable, and responsive web solutions.
-          "
+            text="Hi! I'm Ahmed also known as NEVO. A Full Stack Developer with hands-on experience through building high-performance, scalable, and responsive web solutions."
           />
           <Magnet magnetStrength={4} disabled={isMobile}>
             <TransitionLink
@@ -105,7 +104,7 @@ export default function Banner({ profile }: Props) {
         <div className="cursor lg:mb-20">
           <code
             ref={codeRef}
-            className="slide-up-and-fade flex flex-col text-xs tracking-widest text-white md:text-sm lg:text-sm"
+            className="slide-up-and-fade flex flex-col text-xs tracking-wider text-white/80 md:text-sm lg:tracking-widest lg:text-white"
           >
             <span className="text-primary block text-lg font-bold">{"<span>"}</span>
             {/* Same markup on every screen size: separate lines for the reveal on desktop, one

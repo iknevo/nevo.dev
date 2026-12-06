@@ -204,14 +204,15 @@ export default function ProjectDetails({ id }: Props) {
               <ImageWithLightbox
                 src={project.thumbnail}
                 alt={`${project.name} project preview`}
-                className="aspect-[750/400] w-full bg-black"
+                className="w-full bg-black"
               >
                 <Image
                   src={project.thumbnail}
                   alt={`${project.name} project preview`}
-                  fill
+                  width={1600}
+                  height={1000}
                   sizes="(min-width: 1280px) 1148px, calc(100vw - 3rem)"
-                  className="object-cover object-center transition-transform duration-700"
+                  className="block h-auto w-full transition-transform duration-700"
                 />
               </ImageWithLightbox>
             </figure>
