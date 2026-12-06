@@ -86,7 +86,9 @@ export default function Stack() {
             {stack.map(({ type, items }) => (
               <div className="grid md:grid-cols-12" key={type}>
                 <div className="mb-10 md:col-span-5 md:mb-0">
-                  <p className="slide-up text-5xl leading-none text-white/80 uppercase">{type}</p>
+                  <p className="slide-up font-anton text-5xl leading-none text-white uppercase md:text-6xl">
+                    {type}
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-x-11 gap-y-9 md:col-span-7">
                   {items.map((item) => (
@@ -104,7 +106,7 @@ export default function Stack() {
                         />
                       </div>
 
-                      <span className="text-2xl capitalize">{item.name}</span>
+                      <span className="text-2xl">{item.name}</span>
                     </div>
                   ))}
                 </div>
