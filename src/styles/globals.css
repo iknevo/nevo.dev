@@ -75,6 +75,62 @@
   will-change: transform;
 }
 
+@keyframes contrib-reveal {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes contrib-shimmer {
+  0%,
+  86%,
+  to {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+}
+
+.contrib-cell {
+  position: relative;
+  animation: contrib-reveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both paused;
+}
+
+.contrib-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 8px 1px
+    color-mix(in srgb, var(--color-primary) calc(var(--glow-a) * 65%), transparent);
+  animation: contrib-shimmer var(--shimmer-dur, 10s) ease-in-out var(--shimmer-delay, 0s) infinite
+    paused;
+}
+
+[data-revealed="true"] .contrib-cell,
+[data-revealed="true"] .contrib-shimmer::after {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-cell,
+  .contrib-shimmer::after {
+    animation: none;
+  }
+}
+
 @keyframes float {
   0%,
   100% {
