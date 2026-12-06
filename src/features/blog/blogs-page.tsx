@@ -12,35 +12,42 @@ export default function BlogsPage() {
   const { data: posts = [], isLoading } = useGetPosts();
 
   return (
-    <section className="mx-auto max-w-[1600px] px-4 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-16">
-      <TransitionLink href="/" className="group mb-10 inline-flex h-12 items-center gap-2 sm:mb-14">
-        <ArrowLeft className="group-hover:text-primary transition-all duration-300 group-hover:-translate-x-1" />
-        Back
-      </TransitionLink>
+    <section className="px-6 pt-5 pb-14 md:px-0">
+      <div className="container">
+        <TransitionLink
+          href="/"
+          className="group mb-12 inline-flex h-12 items-center gap-2 md:mb-16"
+        >
+          <ArrowLeft className="group-hover:text-primary transition-all duration-300 group-hover:-translate-x-1" />
+          Back
+        </TransitionLink>
 
-      <div className="mx-auto max-w-[1000px]">
-        <div className="border-accent/20 flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <h1 className="text-2xl font-semibold sm:text-3xl lg:text-4xl">My Blog</h1>
-          <p className="max-w-md text-base text-white/60">
+        <header className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
+          <h1 className="font-anton text-6xl leading-[0.9] uppercase sm:text-7xl lg:text-8xl">
+            Blog
+          </h1>
+          <p className="max-w-sm text-base text-white/60 md:text-right">
             Here I write whatever I want whenever I want.
           </p>
-        </div>
+        </header>
 
         {posts.length === 0 && !isLoading && (
-          <p className="text-muted-foreground py-10 text-center text-xl sm:text-2xl">
-            There&apos;s no blog posts added yet
+          <p className="text-muted-foreground py-10 text-xl sm:text-2xl">
+            There are no blog posts yet.
           </p>
         )}
         {isLoading ? (
-          <div className="flex min-h-[60vh] justify-center pt-40">
+          <div className="flex min-h-[40vh] justify-center pt-20">
             <LoaderSmall className="p-0" />
           </div>
         ) : (
-          <div className="flex flex-col md:mt-8">
+          <ul className="border-b border-white/10">
             {posts.map((post) => (
-              <BlogPost post={post} key={post._id} />
+              <li key={post._id} className="border-t border-white/10">
+                <BlogPost post={post} />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </section>

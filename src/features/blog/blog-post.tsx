@@ -9,7 +9,8 @@ interface Props {
   post: PostResponse;
 }
 
-const linkClassName = "border-accent/20 block w-full border-b last:border-b-0";
+const linkClassName =
+  "group focus-visible:outline-primary block w-full focus-visible:outline-2 focus-visible:outline-offset-4";
 
 export default function BlogPost({ post }: Props) {
   if (post.externalUrl) {
@@ -25,7 +26,7 @@ export default function BlogPost({ post }: Props) {
           title={post.title}
           meta={
             <>
-              {format(post.createdAt, "dd MMM yyyy")} - {source ?? "Elsewhere"}
+              {format(post.createdAt, "dd MMM yyyy")} / {source ?? "Elsewhere"}
               <ArrowUpRight className="ml-1 inline size-4 align-text-top" />
             </>
           }
@@ -40,7 +41,7 @@ export default function BlogPost({ post }: Props) {
         title={post.title}
         meta={
           <>
-            {format(post.createdAt, "dd MMM yyyy")} - {post.readingTime}
+            {format(post.createdAt, "dd MMM yyyy")} / {post.readingTime}
           </>
         }
       />
@@ -50,18 +51,13 @@ export default function BlogPost({ post }: Props) {
 
 function PostRow({ title, meta }: { title: string; meta: React.ReactNode }) {
   return (
-    <article className="group w-full transition-colors duration-200">
-      <div className="flex flex-col gap-3 px-2 py-4 sm:px-4 sm:py-5">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="from-primary bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right text-xl font-bold text-transparent transition-all duration-700 group-hover:bg-left sm:text-2xl lg:text-3xl">
-            {title}
-          </h2>
-
-          <time className="text-sm whitespace-nowrap text-white/60 transition-colors duration-300 group-hover:text-white sm:text-base">
-            {meta}
-          </time>
-        </div>
-      </div>
+    <article className="flex flex-col gap-3 py-6 sm:py-7 md:flex-row md:items-baseline md:justify-between md:gap-10">
+      <h2 className="from-primary font-anton bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right text-3xl leading-[1.05] text-transparent uppercase transition-[background-position] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-left group-focus-visible:bg-left sm:text-4xl lg:text-5xl">
+        {title}
+      </h2>
+      <p className="shrink-0 font-mono text-sm whitespace-nowrap text-white/50 transition-colors duration-300 group-hover:text-white/80">
+        {meta}
+      </p>
     </article>
   );
 }
