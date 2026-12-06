@@ -6,73 +6,67 @@ import { useRef } from "react";
 
 gsap.registerPlugin(useGSAP);
 
+const LETTERS = ["N", "E", "V", "O"];
+const COLUMNS = 6;
+export function preloaderWillPlay() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export default function Preloader() {
   const preloaderRef = useRef<HTMLDivElement>(null);
-  const letters = ["N", "E", "V", "O"];
-  const numColumns = 10;
+  const shouldPlayRef = useRef<boolean | null>(null);
 
   useGSAP(
     () => {
-      const tl = gsap.timeline({
-        defaults: {
-          ease: "power2.inOut",
-        },
-      });
+      const root = preloaderRef.current;
+      if (!root) return;
 
-      tl.to(".name-text span", {
-        y: 0,
-        opacity: 1,
-        stagger: 0.12,
-        duration: 0.5,
-        willChange: "transform, opacity",
-      });
+      if (shouldPlayRef.current === null) {
+        shouldPlayRef.current = preloaderWillPlay();
+      }
+      if (!shouldPlayRef.current) {
+        gsap.set(root, { autoAlpha: 0, display: "none" });
+        return;
+      }
 
-      tl.to(
-        ".preloader-item",
-        {
-          delay: 0.7,
-          y: "100%",
-          scaleY: 0.7,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.09,
-          willChange: "transform, opacity",
-        },
-        ">"
-      );
-
-      tl.to(
-        ".name-text span",
-        {
-          y: 40,
-          opacity: 0,
-          stagger: 0.09,
-          duration: 0.4,
-          willChange: "transform, opacity",
-        },
-        "<0.2"
-      );
-
-      tl.to(
-        preloaderRef.current,
-        {
-          autoAlpha: 0,
-          duration: 0.5,
-        },
-        ">"
-      );
+      gsap
+        .timeline({
+          onComplete: () => {
+            gsap.set(root, { display: "none" });
+          },
+        })
+        .set(".preloader-letter", { yPercent: 110, autoAlpha: 1 })
+        .to(".preloader-letter", {
+          yPercent: 0,
+          duration: 0.45,
+          ease: "expo.out",
+          stagger: 0.06,
+        })
+        .to(
+          ".preloader-letter",
+          { yPercent: -110, duration: 0.35, ease: "expo.in", stagger: 0.03 },
+          0.55
+        )
+        .to(
+          ".preloader-column",
+          { yPercent: -100, duration: 0.55, ease: "expo.inOut", stagger: 0.04 },
+          0.9
+        );
     },
     { scope: preloaderRef }
   );
 
   return (
-    <div className="fixed inset-0 z-9999 flex bg-black" ref={preloaderRef}>
-      {[...Array(numColumns)].map((_, index) => (
-        <div key={index} className="preloader-item bg-primary-dark h-full w-[10%]" />
+    <div ref={preloaderRef} aria-hidden="true" className="fixed inset-0 z-9999 flex">
+      {Array.from({ length: COLUMNS }, (_, index) => (
+        <div key={index} className="preloader-column h-full flex-1 bg-black" />
       ))}
-      <p className="name-text absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 overflow-hidden text-center text-[20vw] leading-none lg:text-[200px]">
-        {letters.map((letter, index) => (
-          <span key={index} className="inline-block translate-y-full opacity-0">
+      <p
+        className="font-anton text-primary absolute top-1/2 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 overflow-hidden leading-none uppercase"
+        style={{ fontSize: "clamp(6rem, 22vw, 14rem)" }}
+      >
+        {LETTERS.map((letter) => (
+          <span key={letter} className="preloader-letter invisible inline-block">
             {letter}
           </span>
         ))}
