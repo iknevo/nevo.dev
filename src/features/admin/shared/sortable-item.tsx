@@ -10,7 +10,7 @@ interface Props {
   id: string;
   children: React.ReactNode;
   className?: string;
-  variant?: "list" | "chip";
+  variant?: "list" | "chip" | "tile";
   disabled?: boolean;
 }
 
@@ -43,12 +43,32 @@ export default function SortableItem({
       aria-label="Reorder item"
       className={cn(
         handleClasses,
-        variant === "chip" ? "self-stretch rounded-l-md pr-1 pl-2" : "mt-6 size-8 rounded-md"
+        variant === "chip" && "self-stretch rounded-l-md pr-1 pl-2",
+        variant === "list" && "mt-6 size-8 rounded-md",
+        variant === "tile" &&
+          "absolute top-1.5 left-1.5 z-10 size-7 rounded-md opacity-100 group-hover/tile:opacity-100 focus-visible:opacity-100 md:opacity-0"
       )}
     >
       <GripVertical className="size-4" />
     </button>
   );
+
+  if (variant === "tile") {
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        className={cn(
+          "group/tile relative rounded-lg border border-white/10 bg-black transition-colors hover:border-white/25",
+          isDragging && "border-primary z-10 opacity-80",
+          className
+        )}
+      >
+        {handle}
+        {children}
+      </div>
+    );
+  }
 
   if (variant === "chip") {
     return (
