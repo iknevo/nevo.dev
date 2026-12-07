@@ -112,7 +112,7 @@ export default function FormSheet({
                 onClick={onDelete}
                 aria-label={isDeleting ? "Deleting..." : deleteLabel}
                 title={deleteLabel}
-                className="text-destructive/80 hover:border-destructive hover:bg-destructive focus-visible:outline-primary flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40"
+                className="text-destructive/80 hover:border-destructive hover:bg-destructive focus-visible:outline-primary flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40"
               >
                 <Trash className="size-4" />
               </button>

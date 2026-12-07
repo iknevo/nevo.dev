@@ -59,7 +59,7 @@ export default function SortableItem({
         ref={setNodeRef}
         style={style}
         className={cn(
-          "group/tile relative rounded-md border border-white/10 bg-black transition-colors hover:border-white/25",
+          "group/tile relative rounded-xs border border-white/10 bg-black transition-colors hover:border-white/25",
           isDragging && "border-primary z-10 opacity-80",
           className
         )}
