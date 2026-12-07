@@ -161,7 +161,7 @@ export default function StackSection() {
                         <button
                           type="button"
                           aria-label={`Edit ${item.name}${item.hide ? " (hidden)" : ""}`}
-                          className="group/row focus-visible:outline-primary flex w-full flex-col items-center gap-4 rounded-lg px-3 pt-7 pb-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                          className="group/row focus-visible:outline-primary flex w-full flex-col items-center gap-4 rounded-md px-3 pt-7 pb-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
                           onClick={() => onOpenEdit(item._id)}
                         >
                           <span
