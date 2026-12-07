@@ -113,7 +113,12 @@ export default function StackSection() {
   }
 
   return (
-    <AdminSection title="Stack" action={action} id="my-stack">
+    <AdminSection
+      title="Stack"
+      count={localStack.reduce((total, group) => total + group.items.length, 0)}
+      action={action}
+      id="my-stack"
+    >
       <div>
         {isError && (
           <AdminRefreshError message="Couldn't refresh the stack." onRetry={() => refetch()} />

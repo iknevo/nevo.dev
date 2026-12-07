@@ -21,11 +21,8 @@ export default function BlogSection() {
   return (
     <AdminSection
       title="Blog"
-      action={
-        <AdminSectionButton asChild>
-          <Link href="/admin/blog/add">New post</Link>
-        </AdminSectionButton>
-      }
+      count={posts?.length}
+      action={<AdminSectionButton href="/admin/blog/add">New post</AdminSectionButton>}
     >
       {isLoading ? (
         <AdminSectionLoading />

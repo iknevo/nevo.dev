@@ -1,9 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/src/components/ui/button";
+import AdminSectionButton from "@/src/components/admin-section-button";
 import { blogFormDefaults, blogFormValues } from "@/src/definitions/blog-validation";
 import { useCreatePost } from "@/src/features/admin/blog/api/use-create-post";
 import BlogForm from "@/src/features/admin/blog/blog-form";
@@ -42,16 +43,11 @@ export default function NewBlogSection() {
 
   return (
     <AdminSection
-      title="Add new blog"
+      title="New post"
       action={
-        <Button
-          className="dark flex items-center justify-center text-lg font-semibold"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isPending}
-        >
+        <AdminSectionButton onClick={onCancel} disabled={isPending} icon={<X aria-hidden="true" />}>
           Cancel
-        </Button>
+        </AdminSectionButton>
       }
     >
       {confirmDialog}

@@ -83,7 +83,7 @@ export default function ExperienceSection() {
   }
 
   return (
-    <AdminSection title="Experience" action={action}>
+    <AdminSection title="Experience" count={items.length} action={action}>
       <div>
         {isError && (
           <AdminRefreshError

@@ -80,7 +80,7 @@ export default function ProjectsSection() {
   }
 
   return (
-    <AdminSection title="Projects" action={action}>
+    <AdminSection title="Projects" count={items.length} action={action}>
       {isError && (
         <AdminRefreshError message="Couldn't refresh the project list." onRetry={() => refetch()} />
       )}

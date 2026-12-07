@@ -1,25 +1,31 @@
 import type { ReactNode } from "react";
 
 import { LoaderSmall } from "@/src/components/loader-small";
-import SectionTitle from "@/src/components/section-title";
 import { Button } from "@/src/components/ui/button";
-import { cn } from "@/src/lib/utils";
 
 type Props = {
   title: string;
+  count?: number;
   action?: ReactNode;
   id?: string;
   className?: string;
   children: ReactNode;
 };
 
-export default function AdminSection({ title, action, id, className, children }: Props) {
+export default function AdminSection({ title, count, action, id, className, children }: Props) {
   return (
-    <section id={id} className={cn("container pb-10", className)}>
-      <div className="mb-10 flex items-center justify-between gap-4">
-        <SectionTitle title={title} className="mb-0" />
+    <section id={id} className={className}>
+      <header className="mb-10 flex items-end justify-between gap-4 md:mb-14 md:gap-6">
+        <h1 className="font-anton min-w-0 text-5xl leading-[0.9] break-words uppercase sm:text-7xl lg:text-8xl">
+          {title}
+          {count !== undefined && (
+            <span className="text-primary ml-2 align-top font-mono text-xs leading-none sm:ml-3 sm:text-sm">
+              ({count.toString().padStart(2, "0")})
+            </span>
+          )}
+        </h1>
         {action}
-      </div>
+      </header>
       {children}
     </section>
   );
