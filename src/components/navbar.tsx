@@ -172,7 +172,7 @@ export default function Navbar() {
         aria-modal="true"
         aria-label="Mobile navigation menu"
         className={cn(
-          "fixed top-0 right-0 z-3 h-svh w-[500px] max-w-[calc(100vw-3rem)] translate-x-full transform overflow-y-auto border-l border-white/10 text-white transition-transform duration-700",
+          "fixed top-0 right-0 z-3 h-svh w-full translate-x-full transform overflow-y-auto text-white transition-transform duration-700 sm:w-[500px] sm:max-w-[calc(100vw-3rem)] sm:border-l sm:border-white/10",
           "flex flex-col justify-between gap-12 px-8 pt-24 pb-10 sm:px-14",
           { "translate-x-0": isMenuOpen }
         )}
