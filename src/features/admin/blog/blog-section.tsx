@@ -1,11 +1,17 @@
 "use client";
 
 import { format } from "date-fns";
-import { EyeOff, PenLine } from "lucide-react";
 import Link from "next/link";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
-import TransitionLink from "@/src/components/transition-link";
+import { BLOG_SOURCES } from "@/src/definitions/blog-validation";
+import {
+  HiddenTag,
+  RowIndex,
+  ViewLink,
+  rowClasses,
+  rowTitleClasses,
+} from "@/src/features/admin/shared/admin-list";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -35,41 +41,55 @@ export default function BlogSection() {
           )}
           {!posts?.length && <AdminEmptyState>No posts yet.</AdminEmptyState>}
 
-          <div className="grid gap-2">
-            {posts?.map((post) => (
-              <div
-                className={cn(
-                  "experience-item flex items-center justify-between gap-4",
-                  post.hide && "opacity-60"
-                )}
-                key={post._id}
-              >
-                <TransitionLink
-                  href={`/blog/post/${post.slug}${post.hide ? "?preview=1" : ""}`}
-                  className="min-w-0"
-                >
-                  <p className="cursor mt-3.5 mb-2.5 text-lg md:text-4xl">{post.title}</p>
-                  <p className="cursor flex items-center gap-2 text-sm text-white/80 md:text-lg">
-                    {post.hide && (
-                      <span className="inline-flex items-center gap-1 rounded-sm border border-white/15 px-1.5 py-0.5 text-xs tracking-wide uppercase">
-                        <EyeOff className="size-3" />
-                        Hidden
+          {!!posts?.length && (
+            <ul className="border-t border-white/10">
+              {posts.map((post, index) => {
+                const source = BLOG_SOURCES.find((option) => option.value === post.source)?.label;
+                const viewHref =
+                  post.externalUrl || `/blog/post/${post.slug}${post.hide ? "?preview=1" : ""}`;
+                return (
+                  <li key={post._id} className="flex items-center gap-4 border-b border-white/10">
+                    <Link
+                      href={`/admin/blog/edit/${post._id}`}
+                      aria-label={`Edit ${post.title}`}
+                      className={rowClasses}
+                    >
+                      <RowIndex index={index} />
+                      <span className={cn("min-w-0 flex-1", post.hide && "opacity-50")}>
+                        <span
+                          className={cn(
+                            rowTitleClasses,
+                            "font-anton text-3xl leading-[1.05] uppercase sm:text-4xl"
+                          )}
+                        >
+                          {post.title}
+                        </span>
+                        <span className="mt-3 block font-mono text-sm text-white/50">
+                          {format(post.createdAt, "dd MMM yyyy")}
+                          {post.externalUrl
+                            ? ` / ${source ?? "Elsewhere"}`
+                            : post.readingTime && ` / ${post.readingTime}`}
+                          {post.views > 0 &&
+                            ` / ${post.views} ${post.views === 1 ? "view" : "views"}`}
+                        </span>
                       </span>
-                    )}
-                    {format(post.createdAt, "dd MMMM, yyyy")}
-                    {post?.readingTime && ` / ${post.readingTime}`}
-                  </p>
-                </TransitionLink>
-                <Link
-                  href={`/admin/blog/edit/${post._id}`}
-                  aria-label={`Edit ${post.title}`}
-                  className="hover:text-primary shrink-0 rounded-md p-2 transition-colors"
-                >
-                  <PenLine className="cursor size-7 md:size-8" />
-                </Link>
-              </div>
-            ))}
-          </div>
+                      {post.hide && (
+                        <span className="shrink-0 pt-1">
+                          <HiddenTag />
+                        </span>
+                      )}
+                    </Link>
+                    <ViewLink
+                      href={viewHref}
+                      label={
+                        post.externalUrl ? `Open ${post.title}` : `View ${post.title} on the site`
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
     </AdminSection>

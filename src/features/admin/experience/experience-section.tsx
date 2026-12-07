@@ -19,9 +19,14 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useQueryClient } from "@tanstack/react-query";
-import { PenLine } from "lucide-react";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
+import {
+  HiddenTag,
+  RowIndex,
+  rowClasses,
+  rowTitleClasses,
+} from "@/src/features/admin/shared/admin-list";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -100,32 +105,34 @@ export default function ExperienceSection() {
             items={items.map((item) => item._id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="grid gap-6">
-              {items.map((item) => (
-                <SortableItem key={item._id} id={item._id} disabled={isSavingOrder}>
+            <div className="border-t border-white/10">
+              {items.map((item, index) => (
+                <SortableItem
+                  key={item._id}
+                  id={item._id}
+                  disabled={isSavingOrder}
+                  className="border-b border-white/10"
+                >
                   <button
                     type="button"
-                    aria-label={`Edit ${item.company} experience`}
-                    className={cn(
-                      "experience-item group flex w-full items-center justify-between text-left focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
-                      item.hide && "opacity-50 grayscale"
-                    )}
+                    aria-label={`Edit ${item.title} at ${item.company}`}
+                    className={rowClasses}
                     onClick={() => onOpenEdit(item._id)}
                   >
-                    <div>
-                      <p className="text-white/80 md:text-xl">{item.company}</p>
-                      <p className="mt-3.5 mb-2.5 text-lg md:text-4xl">{item.title}</p>
-                      <p className="text-sm text-white/80 md:text-lg">
-                        {item.startDate} - {item.endDate}
-                      </p>
-                      {item.hide && (
-                        <span className="text-muted-foreground mt-2 block text-xs tracking-wider uppercase">
-                          Hidden
-                        </span>
-                      )}
-                    </div>
-                    <span className="rounded-sm p-1 text-white/50 transition-colors group-hover:text-white">
-                      <PenLine className="cursor size-7 md:size-8" />
+                    <RowIndex index={index} />
+                    <span className={cn("min-w-0 flex-1", item.hide && "opacity-50")}>
+                      <span className="text-primary block md:text-lg">{item.company}</span>
+                      <span
+                        className={cn(rowTitleClasses, "mt-2 text-2xl leading-tight md:text-3xl")}
+                      >
+                        {item.title}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 flex-col items-end gap-2 pt-1">
+                      <span className="font-mono text-sm text-white/50">
+                        {item.startDate} - {item.endDate || "Present"}
+                      </span>
+                      {item.hide && <HiddenTag />}
                     </span>
                   </button>
                 </SortableItem>

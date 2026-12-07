@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
+import { HiddenTag, rowTitleClasses } from "@/src/features/admin/shared/admin-list";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -126,14 +127,20 @@ export default function StackSection() {
 
         {localStack.length === 0 && <AdminEmptyState>No skills yet.</AdminEmptyState>}
 
-        <div className="space-y-20">
+        <div className="border-t border-white/10">
           {localStack.map(({ type, items }) => (
-            <div className="flex flex-col gap-10" key={type}>
-              <div className="flex items-center justify-center gap-3">
-                <h2 className="text-center text-2xl tracking-wide text-white/80 uppercase md:text-4xl">
+            <div
+              className="grid gap-6 border-b border-white/10 py-10 md:grid-cols-12 md:gap-10"
+              key={type}
+            >
+              <h2 className="flex items-baseline gap-3 md:col-span-4">
+                <span className="font-anton text-4xl leading-none uppercase md:text-5xl">
                   {stackTypeLabels[type] ?? type}
-                </h2>
-              </div>
+                </span>
+                <span className="text-primary font-mono text-xs">
+                  ({items.length.toString().padStart(2, "0")})
+                </span>
+              </h2>
 
               <DndContext
                 sensors={sensors}
@@ -145,44 +152,36 @@ export default function StackSection() {
                   items={items.map((item) => item._id)}
                   strategy={rectSortingStrategy}
                 >
-                  <div className="grid grid-cols-3 items-center gap-5 md:grid-cols-3 md:gap-10 lg:grid-cols-5">
+                  <div className="flex flex-wrap content-start gap-3 md:col-span-8">
                     {items.map((item) => (
                       <SortableItem
                         key={item._id}
                         id={item._id}
-                        variant="grid"
+                        variant="chip"
                         disabled={isSavingOrder}
                       >
                         <button
                           type="button"
                           aria-label={`Edit ${item.name}`}
-                          className={cn(
-                            "project-item group cursor flex w-full flex-col items-center pt-2 leading-none transition-opacity hover:opacity-100 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
-                            item.hide && "opacity-50 grayscale"
-                          )}
+                          className="group/row focus-visible:outline-primary flex items-center gap-3 rounded-r-md py-2.5 pr-4 pl-1 focus-visible:outline-2 focus-visible:-outline-offset-2"
                           onClick={() => onOpenEdit(item._id)}
                         >
-                          <div className="flex size-16 items-center justify-center md:size-25">
+                          <span
+                            className={cn(
+                              "flex items-center gap-3",
+                              item.hide && "opacity-40 grayscale"
+                            )}
+                          >
                             <Image
                               src={item.icon}
-                              alt={item.name}
-                              width={100}
-                              height={100}
-                              quality={100}
-                              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                              alt=""
+                              width={28}
+                              height={28}
+                              className="size-7 object-contain"
                             />
-                          </div>
-
-                          <div className="mt-3 text-center text-sm md:mt-5 md:text-lg">
-                            <p className="from-primary bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right text-transparent transition-all duration-700 group-hover:bg-left">
-                              {item.name}
-                            </p>
-                            {item.hide && (
-                              <span className="text-muted-foreground mt-2 block text-[10px] tracking-wider uppercase">
-                                Hidden
-                              </span>
-                            )}
-                          </div>
+                            <span className={rowTitleClasses}>{item.name}</span>
+                          </span>
+                          {item.hide && <HiddenTag />}
                         </button>
                       </SortableItem>
                     ))}

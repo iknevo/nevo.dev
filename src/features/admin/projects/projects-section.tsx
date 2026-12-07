@@ -15,12 +15,14 @@ import {
 import {
   SortableContext,
   arrayMove,
-  rectSortingStrategy,
   sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
+import ProjectImageModal from "@/src/components/project-image-modal";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -31,7 +33,7 @@ import { useGetProjects } from "@/src/features/projects/api/use-get-projects";
 import { useSyncedState } from "@/src/hooks/useSyncedState";
 import { ProjectResponse } from "@/src/types";
 
-import ProjectItem from "./project-item";
+import ProjectRow from "./project-row";
 import { useNewProject } from "./state/use-new-project";
 
 export default function ProjectsSection() {
@@ -40,6 +42,13 @@ export default function ProjectsSection() {
   const queryClient = useQueryClient();
   const { mutate: reorder, isPending: isSavingOrder } = useReorder(["projects", true]);
   const [items, setItems] = useSyncedState<ProjectResponse[]>(["projects", true], []);
+  const [modal, setModal] = useState({ active: false, index: 0 });
+
+  const showImage = (index: number) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    setModal({ active: true, index });
+  };
+  const hideImage = () => setModal((current) => ({ ...current, active: false }));
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -87,20 +96,36 @@ export default function ProjectsSection() {
 
       {items.length === 0 && <AdminEmptyState>No projects yet.</AdminEmptyState>}
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={hideImage}
+        onDragEnd={handleDragEnd}
+      >
         <DragCancel />
-        <SortableContext items={items.map((item) => item._id)} strategy={rectSortingStrategy}>
-          <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:gap-6.25 lg:grid-cols-4">
-            {items.map((project) => (
-              <SortableItem
-                key={project._id}
-                id={project._id}
-                variant="grid"
-                disabled={isSavingOrder}
-              >
-                <ProjectItem project={project} />
-              </SortableItem>
-            ))}
+        <SortableContext
+          items={items.map((item) => item._id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="relative">
+            <ProjectImageModal modal={modal} projects={items} label="Edit" />
+            <div className="border-t border-white/10">
+              {items.map((project, index) => (
+                <SortableItem
+                  key={project._id}
+                  id={project._id}
+                  disabled={isSavingOrder}
+                  className="border-b border-white/10"
+                >
+                  <ProjectRow
+                    project={project}
+                    index={index}
+                    onEnter={() => showImage(index)}
+                    onLeave={hideImage}
+                  />
+                </SortableItem>
+              ))}
+            </div>
           </div>
         </SortableContext>
       </DndContext>
