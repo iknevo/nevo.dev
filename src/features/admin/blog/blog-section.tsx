@@ -55,16 +55,22 @@ export default function BlogSection() {
                       className={rowClasses}
                     >
                       <RowIndex index={index} />
-                      <span className={cn("min-w-0 flex-1", post.hide && "opacity-50")}>
+                      <span className="min-w-0 flex-1">
                         <span
                           className={cn(
                             rowTitleClasses,
-                            "font-anton text-3xl leading-[1.05] uppercase sm:text-4xl"
+                            "font-anton text-3xl leading-[1.05] uppercase sm:text-4xl",
+                            post.hide && "opacity-50"
                           )}
                         >
                           {post.title}
                         </span>
-                        <span className="mt-3 block font-mono text-sm text-white/50">
+                        <span
+                          className={cn(
+                            "mt-3 block font-mono text-sm text-white/50",
+                            post.hide && "opacity-50"
+                          )}
+                        >
                           {format(post.createdAt, "dd MMM yyyy")}
                           {post.externalUrl
                             ? ` / ${source ?? "Elsewhere"}`
