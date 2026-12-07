@@ -8,11 +8,14 @@ type Props = {
 
 export default function AuthCard({ title, description, children }: Props) {
   return (
-    <div className="dark w-full max-w-md px-4">
-      <div className="space-y-8 rounded-lg border border-white/10 bg-black/40 p-6 backdrop-blur-sm md:p-8">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-wide uppercase">{title}</h1>
-          {description && <p className="text-muted-foreground text-sm">{description}</p>}
+    <div className="dark w-full max-w-md px-6">
+      <div className="space-y-10">
+        <div className="space-y-4">
+          <p className="font-mono text-sm text-white/40">
+            nevo <span className="text-white/25">/</span> admin
+          </p>
+          <h1 className="font-anton text-6xl leading-[0.9] uppercase sm:text-7xl">{title}</h1>
+          {description && <p className="text-white/60">{description}</p>}
         </div>
         {children}
       </div>
