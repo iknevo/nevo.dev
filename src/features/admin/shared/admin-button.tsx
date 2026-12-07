@@ -5,6 +5,7 @@ import { cn } from "@/src/lib/utils";
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "quiet" | "danger";
+  size?: "default" | "sm";
 };
 
 const base =
@@ -12,6 +13,7 @@ const base =
 
 export default function AdminButton({
   variant = "primary",
+  size = "default",
   type = "button",
   className,
   children,
@@ -25,6 +27,7 @@ export default function AdminButton({
           "primary",
           cn(
             "focus-visible:outline-primary shrink-0 rounded-md px-6 py-3 text-base font-semibold text-white transition-colors duration-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40 sm:text-lg [&_svg]:size-4 [&_svg]:shrink-0",
+            size === "sm" && "px-4 py-2 text-xs sm:text-xs",
             className
           )
         )}
@@ -42,6 +45,7 @@ export default function AdminButton({
       className={cn(
         base,
         "rounded-md px-3",
+        size === "sm" && "h-9 text-xs sm:h-9",
         variant === "quiet"
           ? "text-white/60 hover:text-white"
           : "text-destructive/80 hover:text-destructive",
