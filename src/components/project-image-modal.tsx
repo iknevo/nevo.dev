@@ -36,11 +36,12 @@ export default function ProjectImageModal({ modal, projects, label = "View" }: P
 
     let snap = true;
     let park: gsap.core.Tween | null = null;
+    let pointer: { x: number; y: number } | null = null;
 
-    const move = (event: PointerEvent) => {
+    const place = (clientX: number, clientY: number) => {
       const bounds = area.getBoundingClientRect();
-      const x = event.clientX - bounds.left;
-      const y = event.clientY - bounds.top;
+      const x = clientX - bounds.left;
+      const y = clientY - bounds.top;
       const width = card.offsetWidth;
       const left = x + GAP + width <= bounds.width ? x + GAP : x - GAP - width;
 
@@ -55,6 +56,15 @@ export default function ProjectImageModal({ modal, projects, label = "View" }: P
       blobY(y);
     };
 
+    const move = (event: PointerEvent) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      place(event.clientX, event.clientY);
+    };
+
+    const scroll = () => {
+      if (pointer) place(pointer.x, pointer.y);
+    };
+
     const enter = (event: PointerEvent) => {
       park?.kill();
       snap = true;
@@ -62,6 +72,7 @@ export default function ProjectImageModal({ modal, projects, label = "View" }: P
     };
 
     const leave = () => {
+      pointer = null;
       park?.kill();
       park = gsap.delayedCall(0.45, () => {
         cardX(0);
@@ -74,7 +85,9 @@ export default function ProjectImageModal({ modal, projects, label = "View" }: P
     area.addEventListener("pointerenter", enter);
     area.addEventListener("pointermove", move);
     area.addEventListener("pointerleave", leave);
+    window.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      window.removeEventListener("scroll", scroll);
       park?.kill();
       area.removeEventListener("pointerenter", enter);
       area.removeEventListener("pointermove", move);

@@ -9,6 +9,7 @@ import { ProjectResponse } from "@/src/types";
 
 interface Props {
   index: number;
+  active: boolean;
   project: ProjectResponse;
   onEnter: (index: number) => void;
   onLeave: () => void;
@@ -17,7 +18,7 @@ interface Props {
 
 gsap.registerPlugin(useGSAP);
 
-export default function Project({ index, project, onEnter, onLeave, onNavigate }: Props) {
+export default function Project({ index, active, project, onEnter, onLeave, onNavigate }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
@@ -60,24 +61,27 @@ export default function Project({ index, project, onEnter, onLeave, onNavigate }
     if (svgRef.current) gsap.set(svgRef.current, { autoAlpha: 0 });
   };
 
+  useGSAP(
+    () => {
+      if (active) drawIcon();
+      else hideIcon();
+    },
+    { dependencies: [active] }
+  );
+
   const stack = project.techStack.slice(0, PROJECT_CARD_SKILLS_COUNT);
 
   return (
-    <li className="project-item">
+    <li className="project-item" data-project-index={index}>
       <TransitionLink
         href={`/projects/${project.slug}`}
         onClick={onNavigate}
-        onMouseEnter={() => {
-          onEnter(index);
-          drawIcon();
-        }}
-        onMouseLeave={() => {
-          onLeave();
-          hideIcon();
-        }}
+        data-active={active || undefined}
+        onMouseEnter={() => onEnter(index)}
+        onMouseLeave={onLeave}
         onFocus={drawIcon}
         onBlur={hideIcon}
-        className="group no-cursor focus-visible:outline-primary block border-b border-white/10 py-7 transition-opacity duration-500 focus-visible:opacity-100! focus-visible:outline-2 focus-visible:outline-offset-4 pointer-fine:py-5 pointer-fine:group-hover/projects:opacity-30 pointer-fine:group-has-[a:focus-visible]/projects:opacity-30 pointer-fine:hover:opacity-100!"
+        className="group no-cursor focus-visible:outline-primary block border-b border-white/10 py-7 transition-opacity duration-500 focus-visible:opacity-100! focus-visible:outline-2 focus-visible:outline-offset-4 pointer-fine:py-5 pointer-fine:group-data-active/projects:opacity-30 pointer-fine:group-has-[a:focus-visible]/projects:opacity-30 pointer-fine:data-active:opacity-100!"
       >
         <div className="overflow-hidden rounded-lg border border-white/10 pointer-fine:hidden">
           <Image
@@ -98,13 +102,13 @@ export default function Project({ index, project, onEnter, onLeave, onNavigate }
         </div>
 
         <div className="flex items-start gap-6">
-          <span className="group-hover:text-primary group-focus-visible:text-primary hidden pt-1 font-mono text-sm text-white/50 transition-colors duration-500 pointer-fine:block">
+          <span className="group-data-active:text-primary group-focus-visible:text-primary hidden pt-1 font-mono text-sm text-white/50 transition-colors duration-500 pointer-fine:block">
             _{(index + 1).toString().padStart(2, "0")}.
           </span>
 
           <div className="min-w-0 flex-1">
             <h3 className="font-anton flex items-center gap-4 text-3xl leading-none uppercase sm:text-4xl lg:text-5xl">
-              <span className="from-primary min-w-0 bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right break-words text-transparent transition-[background-position] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-left group-focus-visible:bg-left motion-reduce:transition-none">
+              <span className="from-primary min-w-0 bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right break-words text-transparent transition-[background-position] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-active:bg-left group-focus-visible:bg-left motion-reduce:transition-none">
                 {project.name}
               </span>
               <svg

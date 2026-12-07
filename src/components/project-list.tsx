@@ -43,6 +43,35 @@ export default function ProjectList() {
     return () => document.documentElement.classList.remove("cursor-hidden");
   }, [modal.active]);
 
+  useEffect(() => {
+    let pointer: { x: number; y: number } | null = null;
+
+    const track = (event: PointerEvent) => {
+      pointer = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
+    };
+
+    const sync = () => {
+      if (!pointer || !canHover()) return;
+      const item = document
+        .elementFromPoint(pointer.x, pointer.y)
+        ?.closest<HTMLElement>("[data-project-index]");
+      const index =
+        item && containerRef.current?.contains(item) ? Number(item.dataset.projectIndex) : null;
+
+      setModal((current) => {
+        if (index === null) return current.active ? { ...current, active: false } : current;
+        return current.active && current.index === index ? current : { active: true, index };
+      });
+    };
+
+    window.addEventListener("pointermove", track, { passive: true });
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("scroll", sync);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     if (!isLoading && projects.length > 0) {
       ScrollTrigger.refresh();
@@ -165,11 +194,15 @@ export default function ProjectList() {
           <div ref={containerRef}>
             <div className="relative">
               <ProjectImageModal modal={modal} projects={visibleProjects} />
-              <ul className="group/projects flex flex-col">
+              <ul
+                data-active={modal.active || undefined}
+                className="group/projects flex flex-col"
+              >
                 {visibleProjects.map((project, index) => (
                   <Project
                     key={project._id}
                     index={index}
+                    active={modal.active && modal.index === index}
                     project={project}
                     onEnter={handleEnter}
                     onLeave={handleLeave}
