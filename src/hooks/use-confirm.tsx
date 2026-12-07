@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog";
-import { Button } from "@/src/components/ui/button";
+import AdminButton from "@/src/features/admin/shared/admin-button";
 
 type Options = {
   title: string;
@@ -37,22 +37,25 @@ export function useConfirm(): [ReactNode, (options: Options) => Promise<boolean>
 
   const confirmDialog = (
     <AlertDialog open={!!options} onOpenChange={(open) => !open && settle(false)}>
-      <AlertDialogContent className="dark">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{options?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{options?.message}</AlertDialogDescription>
+      <AlertDialogContent className="dark gap-8 border-white/10 bg-black p-6 sm:max-w-md sm:p-8">
+        <AlertDialogHeader className="gap-3">
+          <AlertDialogTitle className="font-anton text-3xl leading-[1.05] font-normal break-words uppercase">
+            {options?.title}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-base text-white/60">
+            {options?.message}
+          </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="pt-2">
-          <Button onClick={() => settle(false)} variant="outline">
+        <AlertDialogFooter className="items-center gap-2 border-t border-white/10 pt-6">
+          <AdminButton variant="quiet" onClick={() => settle(false)}>
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             onClick={() => settle(true)}
-            variant={options?.destructive === false ? "default" : "destructive"}
-            className={options?.destructive === false ? "text-white" : undefined}
+            className={options?.destructive === false ? undefined : "bg-destructive"}
           >
             {options?.confirmLabel ?? "Confirm"}
-          </Button>
+          </AdminButton>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

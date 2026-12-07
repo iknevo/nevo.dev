@@ -8,7 +8,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "focus-visible:outline-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 text-sm uppercase tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0";
+  "focus-visible:outline-primary inline-flex h-12 shrink-0 items-center justify-center gap-2 text-sm uppercase sm:h-13 tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0";
 
 export default function AdminButton({
   variant = "primary",

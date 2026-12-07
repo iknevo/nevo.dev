@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, ImageUpscale } from "lucide-react";
+import { ArrowUpRight, ImageUpscale } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -53,7 +53,7 @@ export default function ImagePreviewModal({ value, fit = "cover", disabled, clas
               size="icon-sm"
               disabled={disabled}
               aria-label={`Preview ${alt}`}
-              className={cn("text-muted-foreground hover:text-foreground", className)}
+              className={cn("text-white/50 hover:bg-transparent hover:text-white", className)}
             >
               <ImageUpscale />
             </Button>
@@ -62,7 +62,7 @@ export default function ImagePreviewModal({ value, fit = "cover", disabled, clas
         <TooltipContent>Preview image</TooltipContent>
       </Tooltip>
       <DialogContent
-        className="dark overflow-hidden rounded-none p-2 sm:max-w-3xl"
+        className="dark overflow-hidden rounded-lg border-white/10 bg-black p-2 sm:max-w-3xl"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{alt}</DialogTitle>
@@ -91,9 +91,9 @@ export default function ImagePreviewModal({ value, fit = "cover", disabled, clas
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label="Open image in a new tab"
-                className="hover:bg-primary absolute top-2 right-2 inline-flex size-12 items-center justify-center bg-gray-950/70 text-white opacity-0 transition-all group-hover:opacity-100 hover:text-white"
+                className="hover:border-primary hover:bg-primary focus-visible:outline-primary absolute top-3 right-3 inline-flex size-10 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white opacity-0 transition-all duration-300 group-hover:opacity-100 hover:text-black focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <ExternalLink />
+                <ArrowUpRight className="size-4" />
               </a>
             </TooltipTrigger>
             <TooltipContent>Open image in a new tab</TooltipContent>

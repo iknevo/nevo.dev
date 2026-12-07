@@ -2,20 +2,12 @@
 
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable } from "@dnd-kit/sortable";
-import {
-  Check,
-  ChevronDown,
-  EyeOff,
-  GripVertical,
-  Loader2,
-  Plus,
-  Search,
-  XIcon,
-} from "lucide-react";
+import { Check, ChevronDown, EyeOff, GripVertical, Plus, Search, XIcon } from "lucide-react";
 import Image from "next/image";
 import { type Ref, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { LoaderSmall } from "@/src/components/loader-small";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -25,6 +17,7 @@ import {
   PopoverTrigger,
 } from "@/src/components/ui/popover";
 import { PROJECT_CARD_SKILLS_COUNT, STACK_TYPE_OPTIONS } from "@/src/config/constants";
+import AdminButton from "@/src/features/admin/shared/admin-button";
 import {
   type DropSide,
   keepInPlace,
@@ -63,7 +56,7 @@ export function uniqueSkillNames(names: string[]) {
   });
 }
 
-const chipClassName = "gap-1.5 rounded-sm py-1 pr-1 pl-0.5";
+const chipClassName = "gap-1.5 rounded-md py-1 pr-1.5 pl-1 text-sm font-normal";
 const gripClassName =
   "text-muted-foreground inline-flex size-4 items-center justify-center rounded-xs";
 
@@ -244,14 +237,12 @@ export default function SkillsSelect({
       <PopoverAnchor asChild>
         <div
           className={cn(
-            "border-input dark:bg-input/30 flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-md border bg-transparent px-2 py-1.5",
+            "border-input focus-within:border-primary flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border bg-transparent px-2 py-1.5 transition-colors hover:border-white/25",
             ariaInvalid && "border-destructive",
             disabled && "opacity-50"
           )}
         >
-          {value.length === 0 && (
-            <span className="text-muted-foreground px-1 text-sm">Select skills…</span>
-          )}
+          {value.length === 0 && <span className="px-1 text-sm text-white/30">Select skills…</span>}
           <DndContext {...contextProps}>
             <SortableContext items={value} strategy={keepInPlace}>
               {value.map((name, index) => (
@@ -287,7 +278,7 @@ export default function SkillsSelect({
               aria-label={value.length > 0 ? "Add skills" : undefined}
               aria-invalid={ariaInvalid}
               aria-describedby={ariaDescribedBy}
-              className="text-muted-foreground hover:text-foreground ml-auto h-7 px-2"
+              className="ml-auto h-7 px-2 text-white/50 hover:bg-transparent hover:text-white"
             >
               {value.length === 0 && "Add skills"}
               <ChevronDown />
@@ -303,7 +294,10 @@ export default function SkillsSelect({
         </p>
       )}
 
-      <PopoverContent align="start" className="dark w-(--radix-popover-trigger-width) min-w-64 p-0">
+      <PopoverContent
+        align="start"
+        className="dark w-(--radix-popover-trigger-width) min-w-64 border-white/10 p-0"
+      >
         <div className="flex items-center gap-2 border-b border-white/10 px-3">
           <Search className="text-muted-foreground size-4 shrink-0" />
           <input
@@ -318,14 +312,14 @@ export default function SkillsSelect({
         <div className="max-h-72 overflow-y-auto overscroll-contain p-1">
           {isLoading ? (
             <div className="flex justify-center py-6">
-              <Loader2 className="text-muted-foreground size-5 animate-spin" aria-label="Loading" />
+              <LoaderSmall className="p-0" />
             </div>
           ) : isError && !data ? (
             <div className="flex flex-col items-center gap-3 px-3 py-6 text-center text-sm">
               <p className="text-muted-foreground">Couldn&apos;t load skills.</p>
-              <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+              <AdminButton variant="quiet" onClick={() => refetch()}>
                 Try again
-              </Button>
+              </AdminButton>
             </div>
           ) : (
             <>
@@ -340,7 +334,7 @@ export default function SkillsSelect({
               )}
               {filteredGroups.map((group) => (
                 <div key={group.type} role="group" aria-label={groupLabel(group.type)}>
-                  <p className="text-muted-foreground px-2 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] uppercase">
+                  <p className="px-2 pt-3 pb-1 font-mono text-xs text-white/40">
                     {groupLabel(group.type)}
                   </p>
                   {group.items.map((item) => {
