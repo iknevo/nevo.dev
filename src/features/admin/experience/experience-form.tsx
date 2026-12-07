@@ -101,9 +101,11 @@ export default function ExperienceForm({
                 <FormLabel>Start date</FormLabel>
                 <FormControl>
                   <MonthYearField
+                    label="Start date"
                     value={field.value}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
+                    ref={field.ref}
                     disabled={disabled}
                   />
                 </FormControl>
@@ -139,9 +141,11 @@ export default function ExperienceForm({
                 ) : (
                   <FormControl>
                     <MonthYearField
+                      label="End date"
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
+                      ref={field.ref}
                       disabled={disabled}
                     />
                   </FormControl>

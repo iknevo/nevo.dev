@@ -57,7 +57,7 @@ export default function UpdatePasswordForm() {
   const lastChanged = meQuery.isLoading
     ? null
     : meQuery.isError
-      ? "Couldn't load account details."
+      ? null
       : passwordChangedAt
         ? `Last changed ${format(new Date(passwordChangedAt), "dd MMM yyyy, hh:mm a")}`
         : "Not changed since the account was created.";
@@ -65,9 +65,25 @@ export default function UpdatePasswordForm() {
   return (
     <AdminSection title="Password">
       <div className="space-y-10">
-        <p className="min-h-5 font-mono text-sm text-white/50" aria-live="polite">
-          {lastChanged}
-        </p>
+        <div
+          className="flex min-h-5 items-center gap-3 font-mono text-sm text-white/50"
+          aria-live="polite"
+        >
+          {meQuery.isError ? (
+            <>
+              Couldn&apos;t load account details.
+              <button
+                type="button"
+                onClick={() => meQuery.refetch()}
+                className="focus-visible:outline-primary text-white/70 decoration-1 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            lastChanged
+          )}
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
             <div className="grid gap-6 md:grid-cols-3">

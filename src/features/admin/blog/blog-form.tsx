@@ -163,10 +163,21 @@ export default function BlogForm({
     }
   };
 
+  const requireExternalUrl = () => {
+    if (publishedOn !== "elsewhere" || form.getValues("externalUrl")) return false;
+    form.setError("externalUrl", { message: "Enter the post's URL" }, { shouldFocus: true });
+    return true;
+  };
+
+  const submit = (values: blogFormValues) => {
+    if (requireExternalUrl()) return;
+    return onSubmit(values);
+  };
+
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(submit, requireExternalUrl)}
         className="space-y-12 [counter-reset:form-section]"
         noValidate
       >

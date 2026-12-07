@@ -46,7 +46,7 @@ export default function SortableItem({
         variant === "chip" && "self-stretch rounded-l-md pr-1 pl-2",
         variant === "list" && "mt-6 size-8 rounded-md",
         variant === "tile" &&
-          "absolute top-1.5 left-1.5 z-10 size-7 rounded-md opacity-100 group-hover/tile:opacity-100 focus-visible:opacity-100 md:opacity-0"
+          "absolute top-1.5 left-1.5 z-10 size-7 rounded-md opacity-100 group-hover/tile:opacity-100 focus-visible:opacity-100 md:pointer-fine:opacity-0"
       )}
     >
       <GripVertical className="size-4" />

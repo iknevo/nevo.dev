@@ -25,14 +25,22 @@ const navItems = [
 
 export default function AdminNav() {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const nav = navRef.current;
+    const active = activeRef.current;
+    if (!nav || !active) return;
+    const left = active.offsetLeft - nav.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollLeft = left - 24;
+    else if (right > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = right - nav.clientWidth + 24;
   }, [pathname]);
 
   return (
-    <nav aria-label="Admin" className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
+    <nav ref={navRef} aria-label="Admin" className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
       <ul className="flex w-max min-w-full gap-6 border-b border-white/10 font-mono text-sm md:gap-8">
         {navItems.map((item, index) => {
           const active = item.match(pathname);
