@@ -10,11 +10,12 @@ gsap.registerPlugin(useGSAP);
 interface Props {
   modal: { active: boolean; index: number };
   projects: { _id: string; thumbnail: string }[];
+  label?: string;
 }
 
 const GAP = 48;
 
-export default function ProjectImageModal({ modal, projects }: Props) {
+export default function ProjectImageModal({ modal, projects, label = "View" }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
   const blobRef = useRef<HTMLDivElement>(null);
 
@@ -125,7 +126,7 @@ export default function ProjectImageModal({ modal, projects }: Props) {
         ref={blobRef}
         className="bg-primary absolute top-0 left-0 z-50 flex size-20 items-center justify-center rounded-full text-sm font-medium text-black"
       >
-        View
+        {label}
       </div>
     </div>
   );

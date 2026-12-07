@@ -19,9 +19,11 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { useQueryClient } from "@tanstack/react-query";
+import { EyeOff } from "lucide-react";
 import Image from "next/image";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
+import { rowTitleClasses } from "@/src/features/admin/shared/admin-list";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -113,7 +115,12 @@ export default function StackSection() {
   }
 
   return (
-    <AdminSection title="Stack" action={action} id="my-stack">
+    <AdminSection
+      title="Stack"
+      count={localStack.reduce((total, group) => total + group.items.length, 0)}
+      action={action}
+      id="my-stack"
+    >
       <div>
         {isError && (
           <AdminRefreshError message="Couldn't refresh the stack." onRetry={() => refetch()} />
@@ -121,14 +128,17 @@ export default function StackSection() {
 
         {localStack.length === 0 && <AdminEmptyState>No skills yet.</AdminEmptyState>}
 
-        <div className="space-y-20">
+        <div className="space-y-16">
           {localStack.map(({ type, items }) => (
-            <div className="flex flex-col gap-10" key={type}>
-              <div className="flex items-center justify-center gap-3">
-                <h2 className="text-center text-2xl tracking-wide text-white/80 uppercase md:text-4xl">
+            <section key={type} className="space-y-6">
+              <h2 className="flex items-baseline gap-3 border-b border-white/10 pb-4">
+                <span className="font-anton text-3xl leading-none uppercase md:text-4xl">
                   {stackTypeLabels[type] ?? type}
-                </h2>
-              </div>
+                </span>
+                <span className="text-primary font-mono text-xs">
+                  ({items.length.toString().padStart(2, "0")})
+                </span>
+              </h2>
 
               <DndContext
                 sensors={sensors}
@@ -140,51 +150,59 @@ export default function StackSection() {
                   items={items.map((item) => item._id)}
                   strategy={rectSortingStrategy}
                 >
-                  <div className="grid grid-cols-3 items-center gap-5 md:grid-cols-3 md:gap-10 lg:grid-cols-5">
+                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                     {items.map((item) => (
                       <SortableItem
                         key={item._id}
                         id={item._id}
-                        variant="grid"
+                        variant="tile"
                         disabled={isSavingOrder}
                       >
                         <button
                           type="button"
-                          aria-label={`Edit ${item.name}`}
-                          className={cn(
-                            "project-item group cursor flex w-full flex-col items-center pt-2 leading-none transition-opacity hover:opacity-100 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
-                            item.hide && "opacity-50 grayscale"
-                          )}
+                          aria-label={`Edit ${item.name}${item.hide ? " (hidden)" : ""}`}
+                          className="group/row focus-visible:outline-primary flex w-full flex-col items-center gap-4 rounded-md px-3 pt-7 pb-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
                           onClick={() => onOpenEdit(item._id)}
                         >
-                          <div className="flex size-16 items-center justify-center md:size-25">
+                          <span
+                            className={cn(
+                              "flex size-12 items-center justify-center transition-transform duration-500 group-hover/row:scale-110 md:size-14",
+                              item.hide && "opacity-40 grayscale"
+                            )}
+                          >
                             <Image
                               src={item.icon}
-                              alt={item.name}
-                              width={100}
-                              height={100}
+                              alt=""
+                              width={56}
+                              height={56}
                               quality={100}
-                              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                              className="size-full object-contain"
                             />
-                          </div>
-
-                          <div className="mt-3 text-center text-sm md:mt-5 md:text-lg">
-                            <p className="from-primary bg-linear-to-r from-50% to-white to-50% bg-size-[200%] bg-clip-text bg-right text-transparent transition-all duration-700 group-hover:bg-left">
-                              {item.name}
-                            </p>
-                            {item.hide && (
-                              <span className="text-muted-foreground mt-2 block text-[10px] tracking-wider uppercase">
-                                Hidden
-                              </span>
+                          </span>
+                          <span
+                            className={cn(
+                              rowTitleClasses,
+                              "max-w-full text-center text-sm md:text-base",
+                              item.hide && "opacity-50"
                             )}
-                          </div>
+                          >
+                            {item.name}
+                          </span>
                         </button>
+                        {item.hide && (
+                          <span
+                            title="Hidden from the site"
+                            className="pointer-events-none absolute top-2.5 right-2.5 text-white/40"
+                          >
+                            <EyeOff aria-hidden="true" className="size-3.5" />
+                          </span>
+                        )}
                       </SortableItem>
                     ))}
                   </div>
                 </SortableContext>
               </DndContext>
-            </div>
+            </section>
           ))}
         </div>
       </div>

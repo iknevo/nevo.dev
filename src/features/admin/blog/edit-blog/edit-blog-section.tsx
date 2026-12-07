@@ -1,9 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/src/components/ui/button";
+import AdminSectionButton from "@/src/components/admin-section-button";
 import { blogFormValues } from "@/src/definitions/blog-validation";
 import { useDeletePost } from "@/src/features/admin/blog/api/use-delete-post";
 import { useUpdatePost } from "@/src/features/admin/blog/api/use-update-post";
@@ -71,16 +72,11 @@ export default function EditBlogSection({ id }: Props) {
 
   return (
     <AdminSection
-      title="Edit blog"
+      title="Edit post"
       action={
-        <Button
-          className="dark flex items-center justify-center text-lg font-semibold"
-          variant="outline"
-          onClick={onCancel}
-          disabled={busy}
-        >
+        <AdminSectionButton onClick={onCancel} disabled={busy} icon={<X aria-hidden="true" />}>
           Cancel
-        </Button>
+        </AdminSectionButton>
       }
     >
       {confirmDialog}

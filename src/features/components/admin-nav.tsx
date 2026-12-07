@@ -1,32 +1,23 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-import { Button } from "@/src/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/src/components/ui/dropdown-menu";
 import { cn } from "@/src/lib/utils";
 
 const navItems = [
-  { label: "PROJECTS", href: "/admin/projects", match: (p: string) => p === "/admin/projects" },
-  { label: "STACK", href: "/admin/stack", match: (p: string) => p === "/admin/stack" },
+  { label: "Projects", href: "/admin/projects", match: (p: string) => p === "/admin/projects" },
+  { label: "Stack", href: "/admin/stack", match: (p: string) => p === "/admin/stack" },
   {
-    label: "EXPERIENCE",
+    label: "Experience",
     href: "/admin/experience",
     match: (p: string) => p === "/admin/experience",
   },
-  { label: "BLOG", href: "/admin/blog", match: (p: string) => p.startsWith("/admin/blog") },
-  { label: "RESUME", href: "/admin/resume", match: (p: string) => p === "/admin/resume" },
-  { label: "PROFILE", href: "/admin/profile", match: (p: string) => p === "/admin/profile" },
+  { label: "Blog", href: "/admin/blog", match: (p: string) => p.startsWith("/admin/blog") },
+  { label: "Resume", href: "/admin/resume", match: (p: string) => p === "/admin/resume" },
   {
-    label: "PASSWORD",
+    label: "Password",
     href: "/admin/update-password",
     match: (p: string) => p === "/admin/update-password",
   },
@@ -34,50 +25,53 @@ const navItems = [
 
 export default function AdminNav() {
   const pathname = usePathname();
-  const activeItem = navItems.find((item) => item.match(pathname));
+  const navRef = useRef<HTMLElement>(null);
+  const activeRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = activeRef.current;
+    if (!nav || !active) return;
+    const left = active.offsetLeft - nav.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollLeft = left - 24;
+    else if (right > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = right - nav.clientWidth + 24;
+  }, [pathname]);
 
   return (
-    <div className="py-5">
-      <ul className="mx-auto hidden w-fit max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-3 md:flex lg:gap-x-2">
-        {navItems.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className={cn(
-                "block rounded-sm px-2 py-2 text-sm font-semibold whitespace-nowrap transition-all lg:px-4 lg:text-base",
-                item.match(pathname) && "bg-primary"
-              )}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
+    <nav ref={navRef} aria-label="Admin" className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
+      <ul className="flex w-max min-w-full gap-6 border-b border-white/10 font-mono text-sm md:gap-8">
+        {navItems.map((item, index) => {
+          const active = item.match(pathname);
+          return (
+            <li key={item.href}>
+              <Link
+                ref={active ? activeRef : undefined}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group focus-visible:outline-primary -mb-px flex items-baseline gap-2 border-b py-4 whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  active
+                    ? "border-primary text-white"
+                    : "border-transparent text-white/50 hover:text-white"
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "text-xs transition-colors duration-300",
+                    active ? "text-primary" : "group-hover:text-primary text-white/30"
+                  )}
+                >
+                  _{(index + 1).toString().padStart(2, "0")}.
+                </span>
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-
-      <div className="dark md:hidden">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="w-full justify-between text-sm font-semibold">
-              {activeItem?.label ?? "NAVIGATION"}
-              <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="dark min-w-[var(--radix-dropdown-menu-trigger-width)]">
-            <DropdownMenuGroup>
-              {navItems.map((item) => (
-                <DropdownMenuItem key={item.href} asChild>
-                  <Link
-                    href={item.href}
-                    className={cn("text-sm font-semibold", item.match(pathname) && "bg-primary")}
-                  >
-                    {item.label}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
+    </nav>
   );
 }

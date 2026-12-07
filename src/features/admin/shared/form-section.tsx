@@ -13,13 +13,18 @@ export default function FormSection({ title, description, className, children }:
   return (
     <section
       className={cn(
-        "space-y-4 border-t border-white/10 pt-6 first:border-t-0 first:pt-0",
+        "space-y-5 border-t border-white/10 pt-8 [counter-increment:form-section] first:border-t-0 first:pt-0",
         className
       )}
     >
       <div>
-        <h3 className="text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">{title}</h3>
-        {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
+        <h3 className="flex items-baseline gap-3">
+          <span aria-hidden="true" className="text-primary font-mono text-xs">
+            _<span className="before:content-[counter(form-section,decimal-leading-zero)]" />.
+          </span>
+          <span className="font-anton text-2xl leading-none uppercase">{title}</span>
+        </h3>
+        {description && <p className="mt-2 font-mono text-xs text-white/40">{description}</p>}
       </div>
       {children}
     </section>

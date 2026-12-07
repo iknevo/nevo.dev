@@ -9,12 +9,14 @@ type Props = {
 
 export default function Layout({ children }: Props) {
   return (
-    <main className="container min-h-screen space-y-5 px-8 py-4">
-      <AdminHeader />
-      <AdminNav />
-      {children}
+    <div className="dark min-h-screen px-6 pb-24 md:px-0">
+      <div className="container">
+        <AdminHeader />
+        <AdminNav />
+        <div className="pt-12 md:pt-16">{children}</div>
+      </div>
       <SheetsProvider />
       <ScrollProgressIndicator />
-    </main>
+    </div>
   );
 }

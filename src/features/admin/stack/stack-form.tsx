@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { Field, FieldLabel } from "@/src/components/ui/field";
 import {
   Form,
   FormControl,
@@ -19,11 +18,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
-import { Switch } from "@/src/components/ui/switch";
 import { STACK_TYPE_OPTIONS } from "@/src/config/constants";
 import { stackFormValues, stackSchema } from "@/src/definitions/stack-validations";
-import { getUploadSizeError } from "@/src/definitions/upload";
-import ImagePreviewModal from "@/src/features/admin/shared/image-preview-modal";
+import ImageField from "@/src/features/admin/shared/image-field";
+import VisibilityField from "@/src/features/admin/shared/visibility-field";
 
 type Props = {
   formId: string;
@@ -81,7 +79,7 @@ export default function StackForm({
               >
                 <FormControl>
                   <SelectTrigger className="w-full" aria-invalid={fieldState.invalid}>
-                    <SelectValue placeholder="Front-End" />
+                    <SelectValue placeholder="Choose a category" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -103,35 +101,20 @@ export default function StackForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Icon</FormLabel>
-              <div className="relative">
-                <FormControl>
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const sizeError = getUploadSizeError(file);
-                      if (sizeError) {
-                        e.target.value = "";
-                        form.setError("icon", { message: sizeError });
-                        return;
-                      }
-                      form.clearErrors("icon");
-                      field.onChange(file);
-                    }}
-                    name={field.name}
-                    ref={field.ref}
-                    disabled={disabled}
-                  />
-                </FormControl>
-                <ImagePreviewModal
+              <FormControl>
+                <ImageField
                   value={field.value}
-                  fit="contain"
+                  onChange={(file) => {
+                    form.clearErrors("icon");
+                    field.onChange(file);
+                  }}
+                  onError={(message) => form.setError("icon", { message })}
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
                   disabled={disabled}
-                  className="absolute top-1/2 right-2 -translate-y-1/2"
                 />
-              </div>
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -141,16 +124,12 @@ export default function StackForm({
           name="hide"
           control={form.control}
           render={({ field }) => (
-            <Field orientation="horizontal" className="justify-between">
-              <FieldLabel htmlFor="stack-hide-switch">Hide skill</FieldLabel>
-              <Switch
-                name={field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                id="stack-hide-switch"
-                disabled={disabled}
-              />
-            </Field>
+            <VisibilityField
+              id="stack-visibility"
+              hidden={field.value}
+              onHiddenChange={field.onChange}
+              disabled={disabled}
+            />
           )}
         />
       </form>

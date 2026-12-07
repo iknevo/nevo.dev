@@ -8,14 +8,14 @@ const monthYearSchema = z
   .string()
   .trim()
   .transform(normalizeMonthYear)
-  .refine((value) => monthYearPattern.test(value), { message: "Use the MM/YYYY format" });
+  .refine((value) => monthYearPattern.test(value), { message: "Pick a month and year" });
 
 const endDateSchema = z
   .string()
   .trim()
   .transform((value) => (value.toLowerCase() === "present" ? "Present" : normalizeMonthYear(value)))
   .refine((value) => value === "Present" || monthYearPattern.test(value), {
-    message: "Use MM/YYYY or Present",
+    message: "Pick a month and year",
   });
 
 export const experienceSchema = z

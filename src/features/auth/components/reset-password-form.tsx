@@ -1,14 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { Button } from "@/src/components/ui/button";
+import { ButtonFill, buttonClasses } from "@/src/components/button";
 import {
   Form,
   FormControl,
@@ -20,6 +19,7 @@ import {
 } from "@/src/components/ui/form";
 import { InputPassword } from "@/src/components/ui/input-password";
 import { PasswordResetSchema } from "@/src/definitions/auth-validations";
+import AdminButton from "@/src/features/admin/shared/admin-button";
 import { useResetPassword } from "@/src/features/auth/api/use-reset-password";
 import { ApiError } from "@/src/lib/api-error";
 
@@ -55,9 +55,16 @@ export default function ResetPasswordForm({ token }: Props) {
   if (linkExpired) {
     return (
       <AuthCard title="Link expired" description={resetMutation.error?.message}>
-        <Button asChild size="lg" className="w-full text-white">
-          <Link href="/auth/login">Back to sign in</Link>
-        </Button>
+        <Link
+          href="/auth/login"
+          className={buttonClasses(
+            "primary",
+            "focus-visible:outline-primary w-full rounded-md px-6 py-3 text-base font-semibold text-white transition-colors duration-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-lg"
+          )}
+        >
+          <ButtonFill />
+          <span className="z-1">Back to log in</span>
+        </Link>
       </AuthCard>
     );
   }
@@ -80,7 +87,9 @@ export default function ResetPasswordForm({ token }: Props) {
                     autoComplete="new-password"
                   />
                 </FormControl>
-                <FormDescription>At least 8 characters.</FormDescription>
+                <FormDescription className="font-mono text-xs text-white/40">
+                  At least 8 characters.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -108,10 +117,9 @@ export default function ResetPasswordForm({ token }: Props) {
               {resetMutation.error.message}
             </p>
           )}
-          <Button type="submit" size="lg" disabled={isBusy} className="w-full text-white">
-            {isBusy && <Loader2 className="animate-spin" />}
+          <AdminButton type="submit" disabled={isBusy} className="mt-2 w-full">
             {isBusy ? "Saving..." : "Save new password"}
-          </Button>
+          </AdminButton>
         </form>
       </Form>
     </AuthCard>

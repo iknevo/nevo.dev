@@ -37,48 +37,52 @@ export function InputTags({
   };
 
   return (
-    <>
-      <div className="flex">
-        <Input
-          ref={ref}
-          value={tag}
-          disabled={disabled}
-          onChange={(e) => setTag(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              addTag();
-            }
-          }}
-          onBlur={(e) => {
+    <div className="space-y-2">
+      <Input
+        ref={ref}
+        value={tag}
+        disabled={disabled}
+        onChange={(e) => setTag(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
             addTag();
-            onBlur?.(e);
-          }}
-          className={className}
-          {...props}
-        />
-      </div>
+          }
+        }}
+        onBlur={(e) => {
+          addTag();
+          onBlur?.(e);
+        }}
+        className={className}
+        {...props}
+      />
 
-      <div className="min-h-8">
-        {value.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {value.map((item) => (
-              <Badge key={item} variant="secondary" className="flex items-center gap-1 rounded-sm">
-                <span>{item}</span>
+      {value.length > 0 && (
+        <ul className="flex flex-wrap items-center gap-2">
+          {value.map((item) => (
+            <li key={item}>
+              <Badge
+                variant="secondary"
+                className="gap-1.5 rounded-md py-1 pr-1.5 pl-2.5 text-sm font-normal"
+              >
+                <span>
+                  <span className="text-primary">#</span>
+                  {item}
+                </span>
                 <button
                   type="button"
                   aria-label={`Remove tag ${item}`}
                   disabled={disabled}
-                  className="hover:text-foreground inline-flex size-4 items-center justify-center rounded-xs disabled:pointer-events-none disabled:opacity-50"
+                  className="inline-flex size-4 items-center justify-center rounded-xs text-white/50 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-50"
                   onClick={() => removeTag(item)}
                 >
                   <XIcon className="size-3" />
                 </button>
               </Badge>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

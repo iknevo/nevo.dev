@@ -2,12 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { Loader2, RotateCcw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { Button } from "@/src/components/ui/button";
 import {
   Form,
   FormControl,
@@ -19,6 +17,7 @@ import {
 } from "@/src/components/ui/form";
 import { InputPassword } from "@/src/components/ui/input-password";
 import { PasswordUpdateSchema } from "@/src/definitions/auth-validations";
+import AdminButton from "@/src/features/admin/shared/admin-button";
 import AdminSection from "@/src/features/admin/shared/admin-section";
 import { useMe } from "@/src/features/auth/api/use-me";
 import { useUpdatePassword } from "@/src/features/auth/api/use-update-password";
@@ -55,12 +54,39 @@ export default function UpdatePasswordForm() {
 
   const passwordChangedAt = meQuery.data?.user.passwordChangedAt;
 
+  const lastChanged = meQuery.isLoading
+    ? null
+    : meQuery.isError
+      ? null
+      : passwordChangedAt
+        ? `Last changed ${format(new Date(passwordChangedAt), "dd MMM yyyy, hh:mm a")}`
+        : "Not changed since the account was created.";
+
   return (
     <AdminSection title="Password">
-      <div className="grid gap-4 md:grid-cols-12">
-        <div className="dark space-y-5 rounded-lg border border-white/10 p-6 md:col-span-8 md:p-8">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-6">
+      <div className="space-y-10">
+        <div
+          className="flex min-h-5 items-center gap-3 font-mono text-sm text-white/50"
+          aria-live="polite"
+        >
+          {meQuery.isError ? (
+            <>
+              Couldn&apos;t load account details.
+              <button
+                type="button"
+                onClick={() => meQuery.refetch()}
+                className="focus-visible:outline-primary text-white/70 decoration-1 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            lastChanged
+          )}
+        </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
+            <div className="grid gap-6 md:grid-cols-3">
               <FormField
                 name="passwordCurrent"
                 control={form.control}
@@ -71,7 +97,6 @@ export default function UpdatePasswordForm() {
                       <InputPassword
                         {...field}
                         disabled={isPending}
-                        placeholder="Current password"
                         autoComplete="current-password"
                       />
                     </FormControl>
@@ -86,14 +111,11 @@ export default function UpdatePasswordForm() {
                   <FormItem>
                     <FormLabel>New password</FormLabel>
                     <FormControl>
-                      <InputPassword
-                        {...field}
-                        disabled={isPending}
-                        placeholder="New password"
-                        autoComplete="new-password"
-                      />
+                      <InputPassword {...field} disabled={isPending} autoComplete="new-password" />
                     </FormControl>
-                    <FormDescription>At least 8 characters.</FormDescription>
+                    <FormDescription className="font-mono text-xs text-white/40">
+                      At least 8 characters.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -105,61 +127,27 @@ export default function UpdatePasswordForm() {
                   <FormItem>
                     <FormLabel>Confirm new password</FormLabel>
                     <FormControl>
-                      <InputPassword
-                        {...field}
-                        disabled={isPending}
-                        placeholder="Repeat the new password"
-                        autoComplete="new-password"
-                      />
+                      <InputPassword {...field} disabled={isPending} autoComplete="new-password" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <div className="flex justify-end gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => form.reset()}
-                  disabled={isPending || !isDirty}
-                >
-                  <RotateCcw className="size-4" />
-                  Reset
-                </Button>
-                <Button type="submit" disabled={isPending} className="text-white">
-                  {isPending && <Loader2 className="animate-spin" />}
-                  {isPending ? "Saving..." : "Update password"}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </div>
-
-        <div className="dark space-y-5 rounded-lg border border-white/10 p-6 md:col-span-4 md:p-8">
-          <h3 className="text-lg font-semibold">Security status</h3>
-          {meQuery.isLoading ? (
-            <Loader2 className="text-muted-foreground size-5 animate-spin" aria-label="Loading" />
-          ) : meQuery.isError ? (
-            <div className="space-y-3">
-              <p className="text-muted-foreground text-sm">Couldn&apos;t load account details.</p>
-              <Button type="button" variant="outline" size="sm" onClick={() => meQuery.refetch()}>
-                Try again
-              </Button>
             </div>
-          ) : passwordChangedAt ? (
-            <p className="text-muted-foreground leading-relaxed">
-              Your password was last changed on{" "}
-              <span className="text-white">
-                {format(new Date(passwordChangedAt), "dd/MM/yyyy 'at' hh:mm a")}
-              </span>
-              .
-            </p>
-          ) : (
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              Your password has not been changed since the account was created.
-            </p>
-          )}
-        </div>
+            <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-6">
+              <AdminButton
+                variant="quiet"
+                onClick={() => form.reset()}
+                disabled={isPending || !isDirty}
+              >
+                Reset
+              </AdminButton>
+              <AdminButton type="submit" disabled={isPending || !isDirty}>
+                {isPending ? "Saving..." : "Update password"}
+              </AdminButton>
+            </div>
+          </form>
+        </Form>
       </div>
     </AdminSection>
   );
