@@ -48,7 +48,7 @@ export default function BlogSection() {
                 const viewHref =
                   post.externalUrl || `/blog/post/${post.slug}${post.hide ? "?preview=1" : ""}`;
                 return (
-                  <li key={post._id} className="flex items-center gap-4 border-b border-white/10">
+                  <li key={post._id} className="flex items-start gap-4 border-b border-white/10">
                     <Link
                       href={`/admin/blog/edit/${post._id}`}
                       aria-label={`Edit ${post.title}`}
@@ -72,9 +72,14 @@ export default function BlogSection() {
                           {post.views > 0 &&
                             ` / ${post.views} ${post.views === 1 ? "view" : "views"}`}
                         </span>
+                        {post.hide && (
+                          <span className="mt-3 block sm:hidden">
+                            <HiddenTag />
+                          </span>
+                        )}
                       </span>
                       {post.hide && (
-                        <span className="shrink-0 pt-1">
+                        <span className="hidden shrink-0 pt-1 sm:block">
                           <HiddenTag />
                         </span>
                       )}

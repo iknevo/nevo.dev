@@ -52,7 +52,7 @@ export function useConfirm(): [ReactNode, (options: Options) => Promise<boolean>
           </AdminButton>
           <AdminButton
             onClick={() => settle(true)}
-            className={options?.destructive === false ? undefined : "bg-destructive"}
+            className={options?.destructive === false ? undefined : "bg-red-600"}
           >
             {options?.confirmLabel ?? "Confirm"}
           </AdminButton>

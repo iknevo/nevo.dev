@@ -106,19 +106,24 @@ export default function FormSheet({
 
           <div className="bg-background flex items-center gap-2 border-t border-white/10 px-6 py-4 md:px-8">
             {onDelete && (
-              <AdminButton
-                variant="danger"
+              <button
+                type="button"
                 disabled={busy}
                 onClick={onDelete}
-                aria-label={deleteLabel}
-                className="-ml-3"
+                aria-label={isDeleting ? "Deleting..." : deleteLabel}
+                title={deleteLabel}
+                className="text-destructive/80 hover:border-destructive hover:bg-destructive focus-visible:outline-primary flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40"
               >
-                <Trash />
-                <span className="max-sm:sr-only">{isDeleting ? "Deleting..." : deleteLabel}</span>
-              </AdminButton>
+                <Trash className="size-4" />
+              </button>
             )}
             <div className="ml-auto flex items-center gap-2">
-              <AdminButton variant="quiet" disabled={busy} onClick={requestClose}>
+              <AdminButton
+                variant="quiet"
+                disabled={busy}
+                onClick={requestClose}
+                className="max-sm:hidden"
+              >
                 Cancel
               </AdminButton>
               <AdminButton type="submit" form={formId} disabled={busy || submitDisabled}>

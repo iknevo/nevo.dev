@@ -43,7 +43,7 @@ export default function SortableItem({
       aria-label="Reorder item"
       className={cn(
         handleClasses,
-        variant === "chip" ? "self-stretch rounded-l-md pr-1 pl-2" : "size-8 rounded-md"
+        variant === "chip" ? "self-stretch rounded-l-md pr-1 pl-2" : "mt-6 size-8 rounded-md"
       )}
     >
       <GripVertical className="size-4" />
@@ -72,7 +72,7 @@ export default function SortableItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "relative flex items-center gap-3 bg-black",
+        "relative flex items-start gap-3 bg-black",
         isDragging && "z-10 opacity-80",
         className
       )}

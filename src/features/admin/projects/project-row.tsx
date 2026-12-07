@@ -1,3 +1,4 @@
+import { PROJECT_CARD_SKILLS_COUNT } from "@/src/config/constants";
 import {
   HiddenTag,
   RowIndex,
@@ -19,9 +20,11 @@ interface Props {
 
 export default function ProjectRow({ project, index, onEnter, onLeave }: Props) {
   const { onOpen } = useOpenProject();
+  const stack = project.techStack.slice(0, PROJECT_CARD_SKILLS_COUNT);
+  const extra = project.techStack.length - stack.length;
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-4">
+    <div className="flex min-w-0 flex-1 items-start gap-4">
       <button
         type="button"
         aria-label={`Edit ${project.name}`}
@@ -45,14 +48,15 @@ export default function ProjectRow({ project, index, onEnter, onLeave }: Props) 
             {project.name}
           </span>
           <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/60">
-            {project.techStack.map((tech, i) => (
+            {stack.map((tech, i) => (
               <span key={tech} className="flex items-center gap-3">
                 {tech}
-                {i !== project.techStack.length - 1 && (
+                {i !== stack.length - 1 && (
                   <span aria-hidden="true" className="size-1 rounded-full bg-white/30" />
                 )}
               </span>
             ))}
+            {extra > 0 && <span className="font-mono text-xs text-white/40">+{extra}</span>}
             {project.hide && <HiddenTag />}
           </span>
         </span>

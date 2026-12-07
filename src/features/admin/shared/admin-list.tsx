@@ -31,7 +31,7 @@ export function ViewLink({ href, label }: { href: string; label: string }) {
       rel="noreferrer noopener"
       aria-label={label}
       title={label}
-      className="hover:border-primary hover:bg-primary focus-visible:outline-primary flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/60 transition-colors duration-300 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4"
+      className="hover:border-primary hover:bg-primary focus-visible:outline-primary mt-6 flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/60 transition-colors duration-300 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       <ArrowUpRight aria-hidden="true" className="size-4" />
     </a>

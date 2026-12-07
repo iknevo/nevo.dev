@@ -120,15 +120,23 @@ export default function ExperienceSection() {
                     onClick={() => onOpenEdit(item._id)}
                   >
                     <RowIndex index={index} />
-                    <span className={cn("min-w-0 flex-1", item.hide && "opacity-50")}>
-                      <span className="text-primary block md:text-lg">{item.company}</span>
-                      <span
-                        className={cn(rowTitleClasses, "mt-2 text-2xl leading-tight md:text-3xl")}
-                      >
-                        {item.title}
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block", item.hide && "opacity-50")}>
+                        <span className="text-primary block md:text-lg">{item.company}</span>
+                        <span
+                          className={cn(rowTitleClasses, "mt-2 text-2xl leading-tight md:text-3xl")}
+                        >
+                          {item.title}
+                        </span>
+                      </span>
+                      <span className="mt-3 flex flex-wrap items-center gap-3 sm:hidden">
+                        <span className="font-mono text-sm text-white/50">
+                          {item.startDate} - {item.endDate || "Present"}
+                        </span>
+                        {item.hide && <HiddenTag />}
                       </span>
                     </span>
-                    <span className="flex shrink-0 flex-col items-end gap-2 pt-1">
+                    <span className="hidden shrink-0 flex-col items-end gap-2 pt-1 sm:flex">
                       <span className="font-mono text-sm text-white/50">
                         {item.startDate} - {item.endDate || "Present"}
                       </span>
