@@ -86,7 +86,7 @@ export default function Banner() {
               href="/blog"
               className={buttonClasses(
                 "primary",
-                "banner-Button slide-up-and-fade cursor text-primary-foreground mt-9 rounded-md px-6 py-3 text-base font-semibold transition-colors duration-500 hover:text-black sm:text-lg"
+                "banner-Button slide-up-and-fade cursor text-primary-foreground mt-9 px-6 py-3 text-base font-semibold transition-colors duration-500 hover:text-black sm:text-lg"
               )}
             >
               <ButtonFill />
