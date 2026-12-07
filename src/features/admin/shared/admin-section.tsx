@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 import { LoaderSmall } from "@/src/components/loader-small";
-import { Button } from "@/src/components/ui/button";
+
+import AdminButton from "./admin-button";
 
 type Props = {
   title: string;
@@ -41,28 +42,26 @@ export function AdminSectionLoading() {
 
 export function AdminSectionError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="dark flex flex-col items-center gap-4 rounded-lg border border-dashed border-white/15 p-10 text-center">
-      <p className="text-muted-foreground">{message}</p>
-      <Button variant="outline" onClick={onRetry}>
+    <div className="flex flex-col items-start gap-3 border-y border-white/10 py-8">
+      <p className="text-xl text-white/60 sm:text-2xl">{message}</p>
+      <AdminButton variant="quiet" onClick={onRetry} className="-ml-3">
         Try again
-      </Button>
+      </AdminButton>
     </div>
   );
 }
 
 export function AdminRefreshError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="dark mb-6 flex items-center justify-between gap-4 rounded-md border border-dashed border-white/15 px-4 py-3 text-sm">
-      <p className="text-muted-foreground">{message}</p>
-      <Button variant="outline" size="sm" onClick={onRetry}>
+    <div className="mb-8 flex items-center justify-between gap-4 border-y border-white/10 py-2 font-mono text-sm">
+      <p className="text-white/60">{message}</p>
+      <AdminButton variant="quiet" onClick={onRetry} className="-mr-3">
         Try again
-      </Button>
+      </AdminButton>
     </div>
   );
 }
 
 export function AdminEmptyState({ children }: { children: ReactNode }) {
-  return (
-    <p className="dark text-muted-foreground py-10 text-center text-xl md:text-2xl">{children}</p>
-  );
+  return <p className="py-10 text-2xl text-white/50 sm:text-3xl">{children}</p>;
 }

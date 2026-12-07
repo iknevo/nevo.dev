@@ -1,9 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeClosed, Loader2, Pencil, Trash, X } from "lucide-react";
+import { Trash } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { Button } from "@/src/components/ui/button";
 import {
   Form,
   FormControl,
@@ -22,12 +21,14 @@ import {
 } from "@/src/components/ui/select";
 import { InputTags } from "@/src/components/ui/tags-input";
 import { Textarea } from "@/src/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/src/components/ui/tooltip";
 import { BLOG_SOURCES, blogFormValues, blogSchema } from "@/src/definitions/blog-validation";
-import { MAX_UPLOAD_LABEL, formatBytes, getUploadSizeError } from "@/src/definitions/upload";
-import ImagePreviewModal from "@/src/features/admin/shared/image-preview-modal";
+import AdminButton from "@/src/features/admin/shared/admin-button";
+import FormSection from "@/src/features/admin/shared/form-section";
+import ImageField from "@/src/features/admin/shared/image-field";
+import VisibilityField from "@/src/features/admin/shared/visibility-field";
 import Editor from "@/src/features/code-editor/editor";
 import Preview from "@/src/features/code-editor/preview";
+import { cn } from "@/src/lib/utils";
 
 type Props = {
   id?: string;
@@ -39,6 +40,83 @@ type Props = {
   isSaving?: boolean;
 };
 
+type Option<T extends string> = { value: T; label: string };
+
+function UnderlineTabs<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  idPrefix,
+  disabled,
+}: {
+  label: string;
+  options: Option<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  idPrefix: string;
+  disabled?: boolean;
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + options.length) % options.length;
+    onChange(options[next].value);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-6 font-mono text-sm">
+      {options.map((option, index) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            id={`${idPrefix}-${option.value}-tab`}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            aria-controls={`${idPrefix}-${option.value}-panel`}
+            tabIndex={selected ? 0 : -1}
+            disabled={disabled}
+            onClick={() => onChange(option.value)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
+            className={cn(
+              "focus-visible:outline-primary -mb-px border-b py-3 whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-50",
+              selected
+                ? "border-primary text-white"
+                : "border-transparent text-white/50 hover:text-white"
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const PUBLISH_OPTIONS: Option<"here" | "elsewhere">[] = [
+  { value: "here", label: "Written here" },
+  { value: "elsewhere", label: "Published elsewhere" },
+];
+
+const VIEW_OPTIONS: Option<"edit" | "preview">[] = [
+  { value: "edit", label: "Edit" },
+  { value: "preview", label: "Preview" },
+];
+
 export default function BlogForm({
   id,
   defaultValues,
@@ -49,9 +127,10 @@ export default function BlogForm({
   isSaving,
 }: Props) {
   const [doc, setDoc] = useState<string>(defaultValues.doc);
-  const editTabRef = useRef<HTMLButtonElement>(null);
-  const previewTabRef = useRef<HTMLButtonElement>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [publishedOn, setPublishedOn] = useState<"here" | "elsewhere">(
+    defaultValues.externalUrl ? "elsewhere" : "here"
+  );
+  const [view, setView] = useState<"edit" | "preview">("edit");
   const form = useForm<blogFormValues>({
     resolver: zodResolver(blogSchema),
     defaultValues: defaultValues,
@@ -62,7 +141,6 @@ export default function BlogForm({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const [showPreview, setShowPreview] = useState<boolean>(false);
   const handleChangeDoc = useCallback(
     (newDoc: string) => {
       setDoc(newDoc);
@@ -74,319 +152,244 @@ export default function BlogForm({
     [form]
   );
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      setShowPreview(true);
-      previewTabRef.current?.focus();
+  const changePublishedOn = (next: "here" | "elsewhere") => {
+    setPublishedOn(next);
+    if (next === "here") {
+      form.setValue("externalUrl", "", { shouldDirty: true });
+      form.setValue("source", "", { shouldDirty: true });
+      form.clearErrors(["externalUrl", "source"]);
+    } else {
+      form.clearErrors("doc");
     }
-
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      setShowPreview(false);
-      editTabRef.current?.focus();
-    }
-  };
-
-  const handleRemoveImage = () => {
-    form.setValue("image", "", { shouldDirty: true, shouldValidate: true });
-    if (imageInputRef.current) imageInputRef.current.value = "";
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="dark space-y-4" noValidate>
-        <FormField
-          name="title"
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
-              <FormControl>
-                <Input {...field} disabled={disabled} placeholder="e.g. first blog post" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          name="summary"
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Summary</FormLabel>
-              <FormControl>
-                <Textarea
-                  {...field}
-                  disabled={disabled}
-                  placeholder="what is this all about"
-                  className="min-h-30"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid gap-4 md:grid-cols-[1fr_200px]">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-12 [counter-reset:form-section]"
+        noValidate
+      >
+        <FormSection title="Post">
           <FormField
-            name="externalUrl"
+            name="title"
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>External URL</FormLabel>
+                <FormLabel>Title</FormLabel>
                 <FormControl>
-                  <Input
-                    {...field}
-                    type="url"
-                    disabled={disabled}
-                    placeholder="Leave empty for a post written here"
-                  />
+                  <Input {...field} disabled={disabled} placeholder="e.g. First blog post" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+
           <FormField
-            name="source"
+            name="summary"
             control={form.control}
-            render={({ field, fieldState }) => (
+            render={({ field }) => (
               <FormItem>
-                <FormLabel>Published on</FormLabel>
-                <Select
-                  name={field.name}
-                  value={field.value || undefined}
-                  onValueChange={field.onChange}
-                  disabled={disabled}
-                >
-                  <FormControl>
-                    <SelectTrigger className="w-full" aria-invalid={fieldState.invalid}>
-                      <SelectValue placeholder="This site" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {BLOG_SOURCES.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <FormLabel>Summary</FormLabel>
+                <FormControl>
+                  <Textarea {...field} disabled={disabled} placeholder="What is this post about?" />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </div>
 
-        <FormField
-          name="image"
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Image</FormLabel>
-              <div className="relative">
+          <FormField
+            name="tags"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tags</FormLabel>
                 <FormControl>
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const sizeError = getUploadSizeError(file);
-                      if (sizeError) {
-                        e.target.value = "";
-                        form.setError("image", { message: sizeError });
-                        return;
-                      }
+                  <InputTags {...field} disabled={disabled} placeholder="Type and press Enter" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            name="image"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Cover image</FormLabel>
+                <FormControl>
+                  <ImageField
+                    value={field.value}
+                    onChange={(file) => {
                       form.clearErrors("image");
                       field.onChange(file);
                     }}
+                    onRemove={() =>
+                      form.setValue("image", "", { shouldDirty: true, shouldValidate: true })
+                    }
+                    onError={(message) => form.setError("image", { message })}
                     name={field.name}
-                    ref={(node) => {
-                      imageInputRef.current = node;
-                      field.ref(node);
-                    }}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
                     disabled={disabled}
                   />
                 </FormControl>
-                <ImagePreviewModal
-                  value={field.value}
-                  disabled={disabled}
-                  className="absolute top-1/2 right-10 -translate-y-1/2"
-                />
-                {!!field.value && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Remove image"
-                        disabled={disabled}
-                        onClick={handleRemoveImage}
-                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2"
-                      >
-                        <X />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Remove image</TooltipContent>
-                  </Tooltip>
-                )}
-              </div>
-              <p className="text-muted-foreground truncate text-xs" aria-live="polite">
-                {field.value instanceof File
-                  ? `${field.value.name} · ${formatBytes(field.value.size)}`
-                  : field.value
-                    ? "Current image attached"
-                    : `No image selected · max ${MAX_UPLOAD_LABEL}`}
-              </p>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </FormSection>
 
-        <FormField
-          name="tags"
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Tags</FormLabel>
-              <FormControl>
-                <InputTags {...field} disabled={disabled} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid min-h-100 gap-2">
-          <div
-            className="ml-auto flex w-fit rounded-md border border-white/10 p-1"
-            role="tablist"
-            aria-label="Blog content view"
-          >
-            <Button
-              ref={editTabRef}
-              id="blog-edit-tab"
-              type="button"
-              size="sm"
-              variant={showPreview ? "ghost" : "secondary"}
-              role="tab"
-              aria-selected={!showPreview}
-              aria-controls="blog-editor-panel"
-              tabIndex={showPreview ? -1 : 0}
-              onClick={() => setShowPreview(false)}
-              onKeyDown={handleTabKeyDown}
-            >
-              <Pencil className="size-4" />
-              Edit
-            </Button>
-            <Button
-              ref={previewTabRef}
-              id="blog-preview-tab"
-              type="button"
-              size="sm"
-              variant={showPreview ? "secondary" : "ghost"}
-              role="tab"
-              aria-selected={showPreview}
-              aria-controls="blog-preview-panel"
-              tabIndex={showPreview ? 0 : -1}
-              onClick={() => setShowPreview(true)}
-              onKeyDown={handleTabKeyDown}
-            >
-              <Eye className="size-4" />
-              Preview
-            </Button>
-          </div>
-          <div
-            id="blog-editor-panel"
-            role="tabpanel"
-            aria-labelledby="blog-edit-tab"
-            hidden={showPreview}
-            tabIndex={0}
-          >
-            <Editor initialDoc={defaultValues.doc} onChange={handleChangeDoc} disabled={disabled} />
-          </div>
-          <div
-            id="blog-preview-panel"
-            role="tabpanel"
-            aria-labelledby="blog-preview-tab"
-            hidden={!showPreview}
-            className="h-[70vh] min-h-100 overflow-hidden rounded-sm border border-white/10"
-          >
-            <div
-              tabIndex={0}
-              data-lenis-prevent
-              className="h-full overflow-y-auto overscroll-contain"
-            >
-              <Preview
-                doc={doc}
-                className="!h-auto !max-h-none !overflow-visible !rounded-none !border-0"
+        <FormSection title="Body">
+          <div className="space-y-6">
+            <div className="border-b border-white/10">
+              <UnderlineTabs
+                label="Where the post lives"
+                idPrefix="blog-published"
+                options={PUBLISH_OPTIONS}
+                value={publishedOn}
+                onChange={changePublishedOn}
+                disabled={disabled}
               />
             </div>
-          </div>
-          <FormField name="doc" control={form.control} render={() => <FormMessage />} />
-        </div>
 
-        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            {!!id && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    aria-label="Delete post"
-                    disabled={disabled}
-                    onClick={onDelete}
-                  >
-                    <Trash className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Delete post</TooltipContent>
-              </Tooltip>
-            )}
-
-            <Controller
-              name="hide"
-              control={form.control}
-              render={({ field }) => (
-                <div className="flex items-center gap-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={field.value ? "Make post visible" : "Hide post"}
+            <div
+              id="blog-published-elsewhere-panel"
+              role="tabpanel"
+              aria-labelledby="blog-published-elsewhere-tab"
+              hidden={publishedOn !== "elsewhere"}
+            >
+              <div className="grid gap-6 sm:grid-cols-[1fr_200px]">
+                <FormField
+                  name="externalUrl"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>URL</FormLabel>
+                      <FormControl>
+                        <Input {...field} type="url" disabled={disabled} placeholder="https://" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  name="source"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <FormItem>
+                      <FormLabel>Published on</FormLabel>
+                      <Select
+                        name={field.name}
+                        value={field.value || undefined}
+                        onValueChange={field.onChange}
                         disabled={disabled}
-                        onClick={() => field.onChange(!field.value)}
                       >
-                        {field.value ? (
-                          <EyeClosed className="text-muted-foreground size-5" />
-                        ) : (
-                          <Eye className="text-foreground size-5" />
-                        )}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {field.value ? "Make post visible" : "Hide post"}
-                    </TooltipContent>
-                  </Tooltip>
-                  <span className="text-muted-foreground text-sm">
-                    {field.value ? "Hidden" : "Visible"}
-                  </span>
-                </div>
-              )}
-            />
-          </div>
+                        <FormControl>
+                          <SelectTrigger className="w-full" aria-invalid={fieldState.invalid}>
+                            <SelectValue placeholder="Choose a site" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {BLOG_SOURCES.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
 
-          <Button type="submit" className="text-white" disabled={disabled}>
-            {isSaving && <Loader2 className="size-4 animate-spin" />}
-            {isSaving ? "Saving..." : id ? "Save Changes" : "Submit blog"}
-          </Button>
+            <div
+              id="blog-published-here-panel"
+              role="tabpanel"
+              aria-labelledby="blog-published-here-tab"
+              hidden={publishedOn !== "here"}
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-mono text-sm text-white/50">Body</span>
+                  <UnderlineTabs
+                    label="Body view"
+                    idPrefix="blog-body"
+                    options={VIEW_OPTIONS}
+                    value={view}
+                    onChange={setView}
+                  />
+                </div>
+                <div
+                  id="blog-body-edit-panel"
+                  role="tabpanel"
+                  aria-labelledby="blog-body-edit-tab"
+                  hidden={view !== "edit"}
+                >
+                  <Editor
+                    initialDoc={defaultValues.doc}
+                    onChange={handleChangeDoc}
+                    disabled={disabled}
+                  />
+                </div>
+                <div
+                  id="blog-body-preview-panel"
+                  role="tabpanel"
+                  aria-labelledby="blog-body-preview-tab"
+                  hidden={view !== "preview"}
+                  className="h-[600px] overflow-hidden rounded-sm border border-white/10"
+                >
+                  <div
+                    tabIndex={0}
+                    data-lenis-prevent
+                    className="selection:!bg-primary h-full overflow-y-auto overscroll-contain px-4 py-8 select-text sm:px-8"
+                  >
+                    {view === "preview" && (
+                      <div className="mx-auto max-w-4xl">
+                        <Preview
+                          doc={doc}
+                          className="article-body !h-auto !max-h-none !overflow-visible rounded-none border-0 p-0"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <FormField name="doc" control={form.control} render={() => <FormMessage />} />
+              </div>
+            </div>
+          </div>
+        </FormSection>
+
+        <Controller
+          name="hide"
+          control={form.control}
+          render={({ field }) => (
+            <VisibilityField
+              id="blog-visibility"
+              hidden={field.value}
+              onHiddenChange={field.onChange}
+              disabled={disabled}
+            />
+          )}
+        />
+
+        <div className="sticky bottom-0 z-10 -mx-6 flex items-center gap-4 border-t border-white/10 bg-black/85 px-6 py-4 backdrop-blur-md md:mx-0 md:px-0">
+          {!!id && onDelete && (
+            <AdminButton variant="danger" disabled={disabled} onClick={onDelete} className="-ml-3">
+              <Trash />
+              <span className="max-sm:sr-only">Delete post</span>
+            </AdminButton>
+          )}
+          <p className="ml-auto font-mono text-xs text-white/40 max-sm:hidden" aria-live="polite">
+            {isDirty ? "Unsaved changes" : "No changes"}
+          </p>
+          <AdminButton type="submit" disabled={disabled} className="max-sm:ml-auto">
+            {isSaving ? "Saving..." : id ? "Save changes" : "Create post"}
+          </AdminButton>
         </div>
       </form>
     </Form>

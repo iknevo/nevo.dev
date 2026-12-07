@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2, Trash, XIcon } from "lucide-react";
+import { Trash, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Button } from "@/src/components/ui/button";
+import { LoaderSmall } from "@/src/components/loader-small";
 import {
   Sheet,
   SheetContent,
@@ -13,6 +13,8 @@ import {
 } from "@/src/components/ui/sheet";
 import { useConfirm } from "@/src/hooks/use-confirm";
 import { cn } from "@/src/lib/utils";
+
+import AdminButton from "./admin-button";
 
 type Props = {
   open: boolean;
@@ -72,57 +74,56 @@ export default function FormSheet({
         <SheetContent
           showCloseButton={false}
           className={cn(
-            "dark gap-0 overflow-hidden p-0 sm:max-w-lg",
+            "dark gap-0 overflow-hidden border-white/10 p-0 sm:max-w-lg",
             size === "lg" && "md:max-w-xl"
           )}
         >
-          <SheetHeader className="flex-row items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
-            <div className="min-w-0 space-y-1">
-              <SheetTitle className="text-lg">{title}</SheetTitle>
-              {description && <SheetDescription>{description}</SheetDescription>}
+          <SheetHeader className="flex-row items-start justify-between gap-4 px-6 pt-8 pb-6 md:px-8">
+            <div className="min-w-0 space-y-3">
+              <SheetTitle className="font-anton text-4xl leading-[0.95] font-normal break-words uppercase">
+                {title}
+              </SheetTitle>
+              {description && (
+                <SheetDescription className="truncate font-mono text-sm text-white/50">
+                  {description}
+                </SheetDescription>
+              )}
             </div>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-sm"
               aria-label="Close"
               disabled={busy}
               onClick={requestClose}
-              className="text-muted-foreground hover:text-foreground -mt-1 -mr-2 shrink-0"
+              className="hover:border-primary hover:bg-primary focus-visible:outline-primary flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-40"
             >
-              <XIcon />
-            </Button>
+              <XIcon className="size-4" />
+            </button>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6">{children}</div>
+          <div className="flex-1 overflow-y-auto overscroll-contain border-t border-white/10 px-6 py-8 [counter-reset:form-section] md:px-8">
+            {children}
+          </div>
 
-          <div className="bg-background flex items-center gap-2 border-t border-white/10 px-6 py-4">
+          <div className="bg-background flex items-center gap-2 border-t border-white/10 px-6 py-4 md:px-8">
             {onDelete && (
-              <Button
-                type="button"
-                variant="ghost"
+              <AdminButton
+                variant="danger"
                 disabled={busy}
                 onClick={onDelete}
                 aria-label={deleteLabel}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive -ml-3"
+                className="-ml-3"
               >
-                {isDeleting ? <Loader2 className="animate-spin" /> : <Trash />}
-                <span className="max-sm:sr-only">{deleteLabel}</span>
-              </Button>
+                <Trash />
+                <span className="max-sm:sr-only">{isDeleting ? "Deleting..." : deleteLabel}</span>
+              </AdminButton>
             )}
             <div className="ml-auto flex items-center gap-2">
-              <Button type="button" variant="outline" disabled={busy} onClick={requestClose}>
+              <AdminButton variant="quiet" disabled={busy} onClick={requestClose}>
                 Cancel
-              </Button>
-              <Button
-                type="submit"
-                form={formId}
-                disabled={busy || submitDisabled}
-                className="min-w-28 text-white"
-              >
-                {isSaving && <Loader2 className="animate-spin" />}
+              </AdminButton>
+              <AdminButton type="submit" form={formId} disabled={busy || submitDisabled}>
                 {isSaving ? "Saving..." : submitLabel}
-              </Button>
+              </AdminButton>
             </div>
           </div>
         </SheetContent>
@@ -133,19 +134,19 @@ export default function FormSheet({
 
 export function FormSheetLoading() {
   return (
-    <div className="flex h-40 items-center justify-center">
-      <Loader2 className="text-muted-foreground size-6 animate-spin" aria-label="Loading" />
+    <div className="flex h-40 items-center justify-center" aria-label="Loading">
+      <LoaderSmall />
     </div>
   );
 }
 
 export function FormSheetError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-md border border-dashed border-white/15 px-6 py-10 text-center">
-      <p className="text-muted-foreground text-sm">{message}</p>
-      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+    <div className="flex flex-col items-start gap-3 border-y border-white/10 py-6">
+      <p className="text-white/60">{message}</p>
+      <AdminButton variant="quiet" onClick={onRetry} className="-ml-3">
         Try again
-      </Button>
+      </AdminButton>
     </div>
   );
 }

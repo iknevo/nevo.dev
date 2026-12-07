@@ -3,8 +3,7 @@ import { Plus, XIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/src/components/ui/field";
+import { Field, FieldError } from "@/src/components/ui/field";
 import {
   Form,
   FormControl,
@@ -20,12 +19,12 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/src/components/ui/input-group";
-import { Switch } from "@/src/components/ui/switch";
 import { Textarea } from "@/src/components/ui/textarea";
 import { projectFormValues, projectSchema } from "@/src/definitions/projects-validations";
-import { getUploadSizeError } from "@/src/definitions/upload";
+import AdminButton from "@/src/features/admin/shared/admin-button";
 import FormSection from "@/src/features/admin/shared/form-section";
-import ImagePreviewModal from "@/src/features/admin/shared/image-preview-modal";
+import ImageField from "@/src/features/admin/shared/image-field";
+import VisibilityField from "@/src/features/admin/shared/visibility-field";
 
 import SkillsSelect from "./skills-select";
 
@@ -56,8 +55,8 @@ export default function ProjectForm({
 
   return (
     <Form {...form}>
-      <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
-        <FormSection title="Project details">
+      <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" noValidate>
+        <FormSection title="Details">
           <FormField
             name="name"
             control={form.control}
@@ -153,35 +152,20 @@ export default function ProjectForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Thumbnail</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const sizeError = getUploadSizeError(file);
-                        if (sizeError) {
-                          e.target.value = "";
-                          form.setError("thumbnail", { message: sizeError });
-                          return;
-                        }
-                        form.clearErrors("thumbnail");
-                        field.onChange(file);
-                      }}
-                      name={field.name}
-                      ref={field.ref}
-                      disabled={disabled}
-                    />
-                  </FormControl>
-                  <ImagePreviewModal
+                <FormControl>
+                  <ImageField
                     value={field.value}
-                    fit="contain"
+                    onChange={(file) => {
+                      form.clearErrors("thumbnail");
+                      field.onChange(file);
+                    }}
+                    onError={(message) => form.setError("thumbnail", { message })}
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
                     disabled={disabled}
-                    className="absolute top-1/2 right-2 -translate-y-1/2"
                   />
-                </div>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -224,16 +208,12 @@ export default function ProjectForm({
           name="hide"
           control={form.control}
           render={({ field }) => (
-            <Field orientation="horizontal" className="justify-between">
-              <FieldLabel htmlFor="project-hide-switch">Hide project</FieldLabel>
-              <Switch
-                name={field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                id="project-hide-switch"
-                disabled={disabled}
-              />
-            </Field>
+            <VisibilityField
+              id="project-visibility"
+              hidden={field.value}
+              onHiddenChange={field.onChange}
+              disabled={disabled}
+            />
           )}
         />
       </form>
@@ -301,17 +281,15 @@ function ListField({ form, name, itemLabel, placeholder, addLabel, disabled }: L
           )}
         />
       ))}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
+      <AdminButton
+        variant="quiet"
         disabled={disabled}
         onClick={() => append({ item: "" })}
-        className="text-muted-foreground hover:text-foreground -ml-2"
+        className="-ml-3"
       >
         <Plus />
         {addLabel}
-      </Button>
+      </AdminButton>
       {rootError && "message" in rootError && typeof rootError.message === "string" && (
         <FieldError errors={[{ message: rootError.message }]} />
       )}

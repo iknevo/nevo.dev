@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { Field, FieldLabel } from "@/src/components/ui/field";
 import {
   Form,
   FormControl,
@@ -12,9 +11,13 @@ import {
   FormMessage,
 } from "@/src/components/ui/form";
 import { Input } from "@/src/components/ui/input";
+import { Label } from "@/src/components/ui/label";
 import { Switch } from "@/src/components/ui/switch";
 import { expFormValues, experienceSchema } from "@/src/definitions/experience-validations";
 import FormSection from "@/src/features/admin/shared/form-section";
+import VisibilityField from "@/src/features/admin/shared/visibility-field";
+
+import MonthYearField from "./month-year-field";
 
 type Props = {
   formId: string;
@@ -50,13 +53,12 @@ export default function ExperienceForm({
       shouldDirty: true,
       shouldValidate: current,
     });
-    if (!current) setTimeout(() => form.setFocus("endDate"));
   };
 
   return (
     <Form {...form}>
-      <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
-        <FormSection title="Role details">
+      <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" noValidate>
+        <FormSection title="Role">
           <FormField
             name="title"
             control={form.control}
@@ -90,71 +92,76 @@ export default function ExperienceForm({
           />
         </FormSection>
 
-        <FormSection title="Timeline" description="Dates use the MM/YYYY format.">
-          <Field orientation="horizontal" className="justify-between">
-            <FieldLabel htmlFor="experience-current-switch">I currently work here</FieldLabel>
-            <Switch
-              id="experience-current-switch"
-              checked={isCurrentRole}
-              onCheckedChange={setCurrentRole}
-              disabled={disabled}
-            />
-          </Field>
+        <FormSection title="Timeline">
+          <FormField
+            name="startDate"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Start date</FormLabel>
+                <FormControl>
+                  <MonthYearField
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    disabled={disabled}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              name="startDate"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Start date</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      disabled={disabled}
-                      placeholder="MM/YYYY"
-                      inputMode="numeric"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="endDate"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
+          <FormField
+            name="endDate"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center justify-between gap-4">
                   <FormLabel>End date</FormLabel>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="experience-current-switch" className="text-xs">
+                      I work here now
+                    </Label>
+                    <Switch
+                      id="experience-current-switch"
+                      size="sm"
+                      checked={isCurrentRole}
+                      onCheckedChange={setCurrentRole}
+                      disabled={disabled}
+                    />
+                  </div>
+                </div>
+                {isCurrentRole ? (
+                  <p className="flex h-9 items-center rounded-md border border-dashed border-white/10 px-3 text-white/50">
+                    Present
+                  </p>
+                ) : (
                   <FormControl>
-                    <Input
-                      {...field}
-                      disabled={disabled || isCurrentRole}
-                      placeholder="MM/YYYY"
-                      inputMode="numeric"
+                    <MonthYearField
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      disabled={disabled}
                     />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+                )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </FormSection>
 
         <Controller
           name="hide"
           control={form.control}
           render={({ field }) => (
-            <Field orientation="horizontal" className="justify-between">
-              <FieldLabel htmlFor="experience-hide-switch">Hide experience</FieldLabel>
-              <Switch
-                name={field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                id="experience-hide-switch"
-                disabled={disabled}
-              />
-            </Field>
+            <VisibilityField
+              id="experience-visibility"
+              hidden={field.value}
+              onHiddenChange={field.onChange}
+              disabled={disabled}
+            />
           )}
         />
       </form>

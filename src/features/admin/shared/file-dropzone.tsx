@@ -83,24 +83,24 @@ export default function FileDropzone({
       }}
       onDrop={handleDrop}
       className={cn(
-        "group flex min-h-20 cursor-pointer items-center gap-3 rounded-md border border-dashed border-white/15 bg-white/[0.02] px-4 py-3 transition-colors",
-        "hover:border-white/30 hover:bg-white/[0.04]",
-        "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
+        "group flex min-h-20 cursor-pointer items-center gap-4 rounded-md border border-dashed border-white/15 px-4 py-3 transition-colors duration-300",
+        "hover:border-white/30",
+        "focus-within:border-primary",
         "data-[dragging]:border-primary data-[dragging]:bg-primary/5",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         aria["aria-invalid"] && "border-destructive/60",
         className
       )}
     >
-      <span className="bg-muted text-muted-foreground group-data-[dragging]:text-primary flex size-9 shrink-0 items-center justify-center rounded-full">
+      <span className="group-hover:border-primary group-hover:bg-primary group-data-[dragging]:border-primary group-data-[dragging]:bg-primary flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 group-hover:text-black group-data-[dragging]:text-black">
         <Upload className="size-4" />
       </span>
-      <span className="min-w-0 text-sm">
-        <span className="block">
+      <span className="min-w-0">
+        <span className="block text-white/80">
           {label}{" "}
           <span className="text-primary underline-offset-4 group-hover:underline">browse</span>
         </span>
-        <span className="text-muted-foreground block text-xs">
+        <span className="mt-1 block font-mono text-xs text-white/40">
           {hint ? `${hint} · ` : ""}max {maxLabel}
         </span>
       </span>
