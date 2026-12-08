@@ -40,9 +40,6 @@ export const metadata: Metadata = {
       "Full stack developer building modern, scalable web applications and portfolios for the web.",
     url: "/",
     siteName: "NEVO",
-    images: [
-      { url: "/og.png", width: 1200, height: 630, alt: "Ahmed Abdelhafiez, Full Stack Developer" },
-    ],
     type: "website",
   },
   twitter: {
@@ -50,7 +47,6 @@ export const metadata: Metadata = {
     title: "NEVO | Full Stack Developer",
     description:
       "Full stack developer building modern, scalable web applications and portfolios for the web.",
-    images: ["/og.png"],
   },
 };
 
