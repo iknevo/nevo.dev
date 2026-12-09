@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ButtonFill, buttonClasses } from "@/src/components/button";
 import Magnet from "@/src/components/magnet";
+import { preloaderRevealDelay } from "@/src/components/preloader";
 import ShinyText from "@/src/components/shiny-text";
 
 import TransitionLink from "./transition-link";
@@ -41,26 +42,61 @@ export default function Banner() {
     { scope: containerRef }
   );
 
-  // Line-by-line reveal of the code block, desktop only (on smaller screens it's one paragraph).
   useGSAP(
     () => {
+      const revealAt = performance.now() + preloaderRevealDelay() * 1000;
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        gsap.from(".animateUp", {
-          y: "100%",
-          duration: 2,
-          delay: 1.5,
-          ease: "power2.inOut",
-          scrollTrigger: {
+
+      mm.add(
+        {
+          isDesktop: "(min-width: 1024px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {};
+          if (reduceMotion) return;
+
+          const revealTag = (selector: string) =>
+            gsap.from(selector, { autoAlpha: 0, x: -8, duration: 0.6, ease: "power3.out" });
+
+          const tl = gsap.timeline({ paused: true }).add(revealTag(".code-tag-open"));
+
+          if (isDesktop) {
+            tl.from(
+              ".code-line",
+              {
+                yPercent: 110,
+                rotate: 3,
+                transformOrigin: "0% 100%",
+                duration: 1,
+                ease: "expo.out",
+                stagger: 0.1,
+              },
+              0.15
+            ).add(revealTag(".code-tag-close"), 0.55);
+          } else {
+            tl.from(
+              ".code-body",
+              { autoAlpha: 0, y: 16, duration: 0.8, ease: "power3.out" },
+              0.15
+            ).add(revealTag(".code-tag-close"), 0.4);
+          }
+
+          ScrollTrigger.create({
             trigger: codeRef.current,
             start: "top+=100 bottom",
-            toggleActions: "play none none reverse",
-          },
-        });
-      });
+            once: true,
+            onEnter: () => {
+              const wait = Math.max(0, (revealAt - performance.now()) / 1000);
+              gsap.delayedCall(wait, () => tl.play());
+            },
+          });
+        }
+      );
     },
     { scope: codeRef }
   );
+
   return (
     <section id="banner" className="relative">
       <div
@@ -100,27 +136,27 @@ export default function Banner() {
             ref={codeRef}
             className="slide-up-and-fade flex flex-col text-xs tracking-wider text-white/80 md:text-sm lg:tracking-widest lg:text-white"
           >
-            <span className="text-primary block text-lg font-bold">{"<span>"}</span>
+            <span className="code-tag-open text-primary block text-lg font-bold">{"<span>"}</span>
             {/* Same markup on every screen size: separate lines for the reveal on desktop, one
                 flowing paragraph below lg. */}
-            <div className="inline-block leading-7 max-lg:ms-4 lg:translate-x-5">
+            <div className="code-body inline-block leading-7 max-lg:ms-4 lg:translate-x-5">
               <div className="wrapper overflow-hidden max-lg:inline">
-                <span className="animateUp inline-block max-lg:inline">
+                <span className="code-line inline-block max-lg:inline">
                   Proficient in the latest web technologies and{" "}
                 </span>
               </div>
               <div className="wrapper overflow-hidden max-lg:inline">
-                <span className="animateUp inline-block max-lg:inline">
+                <span className="code-line inline-block max-lg:inline">
                   frameworks, continuously expanding my skill set{" "}
                 </span>
               </div>
               <div className="wrapper overflow-hidden max-lg:inline">
-                <span className="animateUp inline-block max-lg:inline">
+                <span className="code-line inline-block max-lg:inline">
                   to stay at the forefront of the industry.
                 </span>
               </div>
             </div>
-            <span className="text-primary block text-lg font-bold">{"</span>"}</span>
+            <span className="code-tag-close text-primary block text-lg font-bold">{"</span>"}</span>
           </code>
         </div>
       </div>

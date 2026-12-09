@@ -8,8 +8,17 @@ gsap.registerPlugin(useGSAP);
 
 const LETTERS = ["N", "E", "V", "O"];
 const COLUMNS = 6;
+const COLUMNS_EXIT_AT = 0.9;
+const COLUMN_EXIT_DURATION = 0.55;
+const COLUMN_EXIT_STAGGER = 0.04;
+
 export function preloaderWillPlay() {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function preloaderRevealDelay() {
+  if (!preloaderWillPlay()) return 0;
+  return COLUMNS_EXIT_AT + COLUMN_EXIT_STAGGER * (COLUMNS - 1) + COLUMN_EXIT_DURATION / 2;
 }
 
 export default function Preloader() {
@@ -49,8 +58,13 @@ export default function Preloader() {
         )
         .to(
           ".preloader-column",
-          { yPercent: -100, duration: 0.55, ease: "expo.inOut", stagger: 0.04 },
-          0.9
+          {
+            yPercent: -100,
+            duration: COLUMN_EXIT_DURATION,
+            ease: "expo.inOut",
+            stagger: COLUMN_EXIT_STAGGER,
+          },
+          COLUMNS_EXIT_AT
         );
     },
     { scope: preloaderRef }
