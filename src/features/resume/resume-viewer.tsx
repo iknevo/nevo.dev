@@ -103,7 +103,7 @@ export default function ResumeViewer() {
             <TooltipTrigger asChild>
               <a
                 href="/api/resume"
-                download="ahmed_abdelhafiez_frontend_developer.pdf"
+                download="ahmed_abdelhafiez_fullstack_developer.pdf"
                 aria-label="Download resume as PDF"
                 className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm text-white transition-all hover:bg-white/15 sm:px-4"
               >

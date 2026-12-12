@@ -37,7 +37,7 @@ const app = new Hono()
 
     return c.newResponse(pdfBuffer, 200, {
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'inline; filename="ahmed_abdelhafiez_frontend_developer.pdf"',
+      "Content-Disposition": 'inline; filename="ahmed_abdelhafiez_fullstack_developer.pdf"',
     });
   })
   .post("/", authMiddleware, async (c) => {
