@@ -214,13 +214,15 @@ export default function ContributionGraph({ calendar: initialCalendar, username 
                 <RotateCw
                   aria-hidden="true"
                   className={cn(
-                    "size-3.5 transition-transform duration-500 group-hover/refresh:rotate-90",
+                    "size-3.5 transition-transform duration-500",
                     refreshing && "animate-spin"
                   )}
                 />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top">{refreshing ? "Refreshing…" : "Refresh"}</TooltipContent>
+            <TooltipContent side="top">
+              {refreshing ? "Refreshing…" : "Refresh Graph"}
+            </TooltipContent>
           </Tooltip>
         </div>
       </div>
