@@ -37,7 +37,7 @@ export function useConfirm(): [ReactNode, (options: Options) => Promise<boolean>
 
   const confirmDialog = (
     <AlertDialog open={!!options} onOpenChange={(open) => !open && settle(false)}>
-      <AlertDialogContent className="dark gap-6 border-white/10 bg-black p-6 sm:max-w-sm">
+      <AlertDialogContent className="dark gap-6 border-white/10 bg-black sm:max-w-sm">
         <AlertDialogHeader className="gap-2 text-left">
           <AlertDialogTitle className="font-anton text-2xl leading-[1.05] font-normal break-words uppercase">
             {options?.title}
@@ -46,7 +46,7 @@ export function useConfirm(): [ReactNode, (options: Options) => Promise<boolean>
             {options?.message}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex-row items-center justify-end gap-1 border-t border-white/10 pt-4">
+        <AlertDialogFooter className="flex-row items-center justify-end gap-4 border-t border-white/10 pt-4">
           <AdminButton variant="quiet" size="sm" onClick={() => settle(false)}>
             Cancel
           </AdminButton>

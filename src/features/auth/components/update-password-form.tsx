@@ -134,7 +134,7 @@ export default function UpdatePasswordForm() {
                 )}
               />
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-6">
+            <div className="flex items-center justify-end gap-4 border-t border-white/10 pt-6">
               <AdminButton
                 variant="quiet"
                 onClick={() => form.reset()}

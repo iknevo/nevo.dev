@@ -19,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
 import ProjectImageModal from "@/src/components/project-image-modal";
@@ -43,6 +43,11 @@ export default function ProjectsSection() {
   const { mutate: reorder, isPending: isSavingOrder } = useReorder(["projects", true]);
   const [items, setItems] = useSyncedState<ProjectResponse[]>(["projects", true], []);
   const [modal, setModal] = useState({ active: false, index: 0 });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("cursor-hidden", modal.active);
+    return () => document.documentElement.classList.remove("cursor-hidden");
+  }, [modal.active]);
 
   const showImage = (index: number) => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;

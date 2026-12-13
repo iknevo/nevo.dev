@@ -10,7 +10,7 @@ interface Props {
 }
 
 const linkClassName =
-  "group focus-visible:outline-primary block w-full focus-visible:outline-2 focus-visible:outline-offset-4";
+  "group no-cursor focus-visible:outline-primary block w-full focus-visible:outline-2 focus-visible:outline-offset-4";
 
 export default function BlogPost({ post }: Props) {
   if (post.externalUrl) {

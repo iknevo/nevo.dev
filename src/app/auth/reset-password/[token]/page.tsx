@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   return (
-    <div className="grid h-screen place-items-center">
+    <main className="grid h-screen place-items-center">
       <ResetPasswordForm token={token} />
       <Cursor />
-    </div>
+    </main>
   );
 }

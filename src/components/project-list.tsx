@@ -13,6 +13,7 @@ import { PROJECTS_INITIAL_COUNT } from "@/src/config/constants";
 import { useGetProjects } from "@/src/features/projects/api/use-get-projects";
 import { cn } from "@/src/lib/utils";
 
+import LoadError from "./load-error";
 import { LoaderSmall } from "./loader-small";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -23,7 +24,7 @@ const EXPANDED_KEY = "projects-expanded";
 const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export default function ProjectList() {
-  const { data: projects = [], isLoading } = useGetProjects();
+  const { data: projects = [], isLoading, isError, refetch, isFetching } = useGetProjects();
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const restoredScrollRef = useRef(false);
@@ -188,16 +189,15 @@ export default function ProjectList() {
 
         {isLoading ? (
           <LoaderSmall />
+        ) : isError && projects.length === 0 ? (
+          <LoadError what="projects" onRetry={() => refetch()} retrying={isFetching} />
         ) : projects.length === 0 ? (
           <p className="text-muted-foreground py-10 text-3xl">There are no projects yet.</p>
         ) : (
           <div ref={containerRef}>
             <div className="relative">
               <ProjectImageModal modal={modal} projects={visibleProjects} />
-              <ul
-                data-active={modal.active || undefined}
-                className="group/projects flex flex-col"
-              >
+              <ul data-active={modal.active || undefined} className="group/projects flex flex-col">
                 {visibleProjects.map((project, index) => (
                   <Project
                     key={project._id}
@@ -230,6 +230,7 @@ export default function ProjectList() {
                     </RollingLabel>
                   </span>
                   <span
+                    data-cursor-part
                     aria-hidden={showingAll}
                     className={cn(
                       "grid transition-[grid-template-columns,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
@@ -240,7 +241,10 @@ export default function ProjectList() {
                       ({projects.length.toString().padStart(2, "0")})
                     </span>
                   </span>
-                  <span className="group-hover/more:border-primary group-hover/more:bg-primary ml-4 flex size-11 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 group-hover/more:text-black">
+                  <span
+                    data-cursor-part
+                    className="group-hover/more:border-primary group-hover/more:bg-primary ml-4 flex size-11 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 group-hover/more:text-black"
+                  >
                     <ArrowDown
                       aria-hidden="true"
                       className={cn(
@@ -270,6 +274,7 @@ function RollingLabel({
 }) {
   return (
     <span
+      data-cursor-part
       aria-hidden={!visible}
       className={cn(
         "relative col-start-1 row-start-1 whitespace-nowrap transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",

@@ -13,7 +13,7 @@ export const AdminHeader = () => {
   const meQuery = useMe();
 
   return (
-    <header className="flex h-20 items-center justify-between gap-4 font-mono text-sm">
+    <header className="short:h-14 flex h-20 items-center justify-between gap-4 font-mono text-sm">
       {meQuery.isPending ? (
         <Skeleton className="h-4 w-32" />
       ) : meQuery.isError || !meQuery.data ? (

@@ -28,12 +28,12 @@ export default function ResumeSection() {
   };
 
   return (
-    <AdminSection title="Resume">
+    <AdminSection title="Resume" className="flex flex-1 flex-col">
       {isLoading ? (
         <AdminSectionLoading />
       ) : (
-        <div className="space-y-10">
-          <div className="flex flex-col gap-4 border-y border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="short:gap-4 flex flex-1 flex-col gap-8">
+          <div className="short:py-3 short:gap-2 flex flex-col gap-4 border-y border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
             {isError ? (
               <>
                 <p className="text-xl text-white/60">Couldn&apos;t load the current resume.</p>
@@ -71,24 +71,13 @@ export default function ResumeSection() {
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="short:gap-3 flex flex-1 flex-col gap-4">
             <p className="font-mono text-sm text-white/50">
               {hasResume ? "Replace it with a new PDF" : "Upload a PDF"}
             </p>
-            <FileDropzone
-              accept="application/pdf,.pdf"
-              label="Drop a PDF or"
-              hint="PDF"
-              aria-label="Choose resume PDF"
-              disabled={uploadMutation.isPending}
-              onFile={setSelectedFile}
-              onError={(message) => toast.error(message)}
-              className="min-h-52 flex-col justify-center gap-5 text-center"
-            />
-
-            {selectedFile && (
-              <div className="flex flex-col gap-4 border-y border-white/10 py-4 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 items-center gap-3 font-mono text-sm">
+            {selectedFile ? (
+              <div className="flex min-h-24 flex-1 flex-col items-center justify-center gap-5 rounded-md border border-white/15 px-4 py-3 text-center">
+                <div className="flex max-w-full min-w-0 items-center gap-3 font-mono text-sm">
                   <FileText aria-hidden="true" className="size-4 shrink-0 text-white/50" />
                   <span className="truncate">{selectedFile.name}</span>
                   <span className="shrink-0 text-white/40">{formatBytes(selectedFile.size)}</span>
@@ -110,6 +99,17 @@ export default function ResumeSection() {
                       : "Upload resume"}
                 </AdminButton>
               </div>
+            ) : (
+              <FileDropzone
+                accept="application/pdf,.pdf"
+                label="Drop a PDF or"
+                hint="PDF"
+                aria-label="Choose resume PDF"
+                disabled={uploadMutation.isPending}
+                onFile={setSelectedFile}
+                onError={(message) => toast.error(message)}
+                className="short:gap-3 min-h-24 flex-1 flex-col justify-center gap-5 text-center"
+              />
             )}
           </div>
         </div>

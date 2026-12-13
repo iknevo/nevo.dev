@@ -2,11 +2,42 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant short (@media (max-height: 820px));
 
 @media (hover: hover) and (pointer: fine) {
   .custom-cursor,
   .custom-cursor * {
     cursor: none;
+  }
+
+  .custom-cursor
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable="false"]),
+      [contenteditable]:not([contenteditable="false"]) *,
+      .cm-editor,
+      .cm-editor *
+    ) {
+    cursor: text;
+  }
+
+  .custom-cursor :is(.cursor-grab, .cursor-grab *) {
+    cursor: grab;
+  }
+
+  .custom-cursor :is(.cursor-grabbing, .cursor-grabbing *, .active\:cursor-grabbing:active) {
+    cursor: grabbing;
   }
 }
 
@@ -33,33 +64,39 @@
 }
 
 .container {
+  --container-gutter: 1.5rem;
   width: 100%;
-  margin: 0 auto;
-  max-width: var(--container-max-width-2xl);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+  max-width: calc(var(--container-max-width-2xl) + var(--container-gutter) * 2);
 }
 
 @media (min-width: 640px) {
   .container {
-    max-width: var(--container-max-width-sm);
+    max-width: calc(var(--container-max-width-sm) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 768px) {
   .container {
-    max-width: var(--container-max-width-md);
+    max-width: calc(var(--container-max-width-md) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 1024px) {
   .container {
-    max-width: var(--container-max-width-lg);
+    max-width: calc(var(--container-max-width-lg) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 1280px) {
   .container {
-    max-width: var(--container-max-width-xl);
+    max-width: calc(var(--container-max-width-xl) + var(--container-gutter) * 2);
   }
+}
+
+html {
+  scrollbar-width: none;
 }
 
 ::-webkit-scrollbar {
@@ -71,6 +108,24 @@
   margin-top: 0.5rem;
   list-style-type: disc;
 }
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+.fade-in-later {
+  animation: fade-in-up 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: calc(0.5s + var(--fade-index, 0) * 0.1s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-later {
+    animation: none;
+  }
+}
+
 .animateUp {
   will-change: transform;
 }
@@ -166,19 +221,6 @@
   50% {
     transform: translateY(-28px);
   }
-}
-
-.star-spike {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: 0.45;
-}
-.star-spike--v {
-  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .markdown-body pre,

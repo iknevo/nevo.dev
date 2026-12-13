@@ -9,8 +9,12 @@ export const projectSchema = z.object({
     },
     { error: () => `Year must be between 2000 and ${new Date().getFullYear()}` }
   ),
-  liveUrl: z.url("Please enter a valid URL").or(z.literal("")),
-  sourceCode: z.url("Please enter a valid URL").or(z.literal("")),
+  liveUrl: z
+    .url({ protocol: /^https?$/, error: "Please enter a valid http(s) URL" })
+    .or(z.literal("")),
+  sourceCode: z
+    .url({ protocol: /^https?$/, error: "Please enter a valid http(s) URL" })
+    .or(z.literal("")),
   description: z.string().trim().min(3, "Project's description is required"),
   features: z
     .array(

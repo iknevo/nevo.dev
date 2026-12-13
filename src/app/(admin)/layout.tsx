@@ -1,3 +1,4 @@
+import Cursor from "@/src/components/cursor";
 import ScrollProgressIndicator from "@/src/components/scroll-progress-indicator";
 import { AdminHeader } from "@/src/features/components/admin-header";
 import AdminNav from "@/src/features/components/admin-nav";
@@ -9,14 +10,17 @@ type Props = {
 
 export default function Layout({ children }: Props) {
   return (
-    <div className="dark min-h-screen px-6 pb-24 md:px-0">
-      <div className="container">
+    <div className="dark short:pb-4 flex min-h-svh flex-col pb-16">
+      <div className="container flex flex-1 flex-col">
         <AdminHeader />
         <AdminNav />
-        <div className="pt-12 md:pt-16">{children}</div>
+        <main className="short:pt-6 short:md:pt-8 flex flex-1 flex-col pt-12 md:pt-16">
+          {children}
+        </main>
       </div>
       <SheetsProvider />
       <ScrollProgressIndicator />
+      <Cursor />
     </div>
   );
 }

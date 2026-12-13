@@ -16,7 +16,7 @@ type Props = {
 export default function AdminSection({ title, count, action, id, className, children }: Props) {
   return (
     <section id={id} className={className}>
-      <header className="mb-10 flex items-end justify-between gap-4 md:mb-14 md:gap-6">
+      <header className="short:mb-6 short:md:mb-8 mb-10 flex items-end justify-between gap-4 md:mb-14 md:gap-6">
         <h1 className="font-anton min-w-0 text-5xl leading-[0.9] break-words uppercase sm:text-7xl lg:text-8xl">
           {title}
           {count !== undefined && (

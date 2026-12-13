@@ -20,7 +20,10 @@ export const blogSchema = z
     tags: z.array(z.string().trim().min(1, "Tags can't be empty")).min(1, "Add at least one tag"),
     image: z.union([z.string(), z.instanceof(File)]),
     doc: z.string(),
-    externalUrl: z.union([z.literal(""), z.url("Enter a valid URL")]),
+    externalUrl: z.union([
+      z.literal(""),
+      z.url({ protocol: /^https?$/, error: "Enter a valid http(s) URL" }),
+    ]),
     source: z.union([z.literal(""), z.enum(sourceValues)]),
     hide: z.boolean(),
   })

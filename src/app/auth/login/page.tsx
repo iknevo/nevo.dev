@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="grid h-screen place-items-center">
+    <main className="grid h-screen place-items-center">
       <LoginForm />
       <Cursor />
-    </div>
+    </main>
   );
 }

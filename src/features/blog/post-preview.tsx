@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import ImageWithLightbox from "@/src/components/image-with-lightbox";
+import LoadError from "@/src/components/load-error";
 import { LoaderSmall } from "@/src/components/loader-small";
 import TransitionLink from "@/src/components/transition-link";
 import { Skeleton } from "@/src/components/ui/skeleton";
@@ -20,7 +21,7 @@ interface Props {
 
 export default function PostPreview({ id }: Props) {
   const isPreview = useSearchParams().get("preview") === "1";
-  const { data: post, isLoading } = useGetPost(id, isPreview);
+  const { data: post, isLoading, isError, refetch, isFetching } = useGetPost(id, isPreview);
   const [loaded, setLoaded] = useState(false);
   const externalUrl = isPreview ? undefined : post?.externalUrl;
   useTrackPostView(isPreview || externalUrl ? undefined : post?._id);
@@ -30,7 +31,7 @@ export default function PostPreview({ id }: Props) {
   }, [externalUrl]);
 
   return (
-    <section className="selection:!bg-primary px-6 pt-5 pb-14 select-text md:px-0">
+    <section className="selection:!bg-primary pt-5 pb-14 select-text">
       <div className="container">
         <TransitionLink
           href="/blog"
@@ -44,6 +45,8 @@ export default function PostPreview({ id }: Props) {
           <div className="flex min-h-[40vh] items-center justify-center">
             <LoaderSmall />
           </div>
+        ) : isError && !post ? (
+          <LoadError what="this post" onRetry={() => refetch()} retrying={isFetching} />
         ) : !post ? (
           <div className="flex min-h-[40vh] items-center justify-center">
             <p className="text-muted-foreground text-center text-2xl sm:text-3xl">
