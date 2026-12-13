@@ -8,13 +8,14 @@ import { useLayoutEffect, useRef } from "react";
 import SectionTitle from "@/src/components/section-title";
 import { useGetExperience } from "@/src/features/admin/experience/api/use-get-experience";
 
+import LoadError from "./load-error";
 import { LoaderSmall } from "./loader-small";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function Experiences() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { data: experience = [], isLoading } = useGetExperience();
+  const { data: experience = [], isLoading, isError, refetch, isFetching } = useGetExperience();
 
   useLayoutEffect(() => {
     if (!isLoading && experience.length > 0) {
@@ -70,6 +71,8 @@ export default function Experiences() {
 
         {isLoading ? (
           <LoaderSmall />
+        ) : isError && experience.length === 0 ? (
+          <LoadError what="my experience" onRetry={() => refetch()} retrying={isFetching} />
         ) : experience.length === 0 ? (
           <p className="dark slide-up text-muted-foreground py-10 text-3xl">
             There&apos;s no experience added yet

@@ -12,6 +12,7 @@ import ImageWithLightbox from "@/src/components/image-with-lightbox";
 import TransitionLink from "@/src/components/transition-link";
 import { useGetProject } from "@/src/features/projects/api/use-get-project";
 
+import LoadError from "./load-error";
 import { LoaderSmall } from "./loader-small";
 import RelatedProjects from "./related-projects";
 
@@ -21,7 +22,7 @@ interface Props {
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function ProjectDetails({ id }: Props) {
-  const { data: project, isLoading } = useGetProject(id);
+  const { data: project, isLoading, isError, refetch, isFetching } = useGetProject(id);
   const lenis = useLenis();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -83,6 +84,8 @@ export default function ProjectDetails({ id }: Props) {
           >
             <LoaderSmall />
           </div>
+        ) : isError && !project ? (
+          <LoadError what="this project" onRetry={() => refetch()} retrying={isFetching} />
         ) : !project ? (
           <div className="flex min-h-[50vh] items-center justify-center py-10">
             <p className="dark slide-up text-muted-foreground py-10 text-center text-3xl md:text-4xl">

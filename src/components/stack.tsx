@@ -9,13 +9,14 @@ import { useLayoutEffect, useRef } from "react";
 import SectionTitle from "@/src/components/section-title";
 import { useGetStack } from "@/src/features/admin/stack/api/use-get-stack";
 
+import LoadError from "./load-error";
 import { LoaderSmall } from "./loader-small";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Stack() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { data: stack = [], isLoading } = useGetStack();
+  const { data: stack = [], isLoading, isError, refetch, isFetching } = useGetStack();
 
   useLayoutEffect(() => {
     if (!isLoading && stack.length > 0) {
@@ -77,6 +78,8 @@ export default function Stack() {
 
         {isLoading ? (
           <LoaderSmall />
+        ) : isError && stack.length === 0 ? (
+          <LoadError what="my stack" onRetry={() => refetch()} retrying={isFetching} />
         ) : stack.length === 0 ? (
           <p className="dark slide-up text-muted-foreground py-10 text-3xl">
             There&apos;s no stack added yet
