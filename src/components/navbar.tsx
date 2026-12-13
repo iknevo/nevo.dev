@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import TransitionLink from "@/src/components/transition-link";
 import { GENERAL_INFO, SOCIAL_LINKS } from "@/src/lib/data";
 import { cn } from "@/src/lib/utils";
 
@@ -256,14 +257,13 @@ export default function Navbar() {
             }}
           >
             <li>
-              <Link
+              <TransitionLink
                 href="/blog"
                 onClick={closeMenu}
                 className="focus-visible:outline-primary inline-flex items-center gap-1 capitalize decoration-1 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Blog
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </Link>
+              </TransitionLink>
             </li>
             {SOCIAL_LINKS.map((link) => {
               const external = link.url.startsWith("http");
