@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant short (@media (max-height: 820px));
 
 @media (hover: hover) and (pointer: fine) {
   .custom-cursor,

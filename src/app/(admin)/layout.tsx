@@ -10,11 +10,13 @@ type Props = {
 
 export default function Layout({ children }: Props) {
   return (
-    <div className="dark min-h-screen pb-24">
-      <div className="container">
+    <div className="dark short:pb-4 flex min-h-svh flex-col pb-16">
+      <div className="container flex flex-1 flex-col">
         <AdminHeader />
         <AdminNav />
-        <main className="pt-12 md:pt-16">{children}</main>
+        <main className="short:pt-6 short:md:pt-8 flex flex-1 flex-col pt-12 md:pt-16">
+          {children}
+        </main>
       </div>
       <SheetsProvider />
       <ScrollProgressIndicator />
