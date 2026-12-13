@@ -8,6 +8,36 @@
   .custom-cursor * {
     cursor: none;
   }
+
+  .custom-cursor
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable="false"]),
+      [contenteditable]:not([contenteditable="false"]) *,
+      .cm-editor,
+      .cm-editor *
+    ) {
+    cursor: text;
+  }
+
+  .custom-cursor :is(.cursor-grab, .cursor-grab *) {
+    cursor: grab;
+  }
+
+  .custom-cursor :is(.cursor-grabbing, .cursor-grabbing *, .active\:cursor-grabbing:active) {
+    cursor: grabbing;
+  }
 }
 
 @theme {

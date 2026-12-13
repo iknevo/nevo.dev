@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 const TARGETS = "a:not(.no-cursor), button:not(.no-cursor):not(:disabled)";
+const NATIVE_ZONES = [
+  'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="hidden"])',
+  "textarea",
+  '[contenteditable]:not([contenteditable="false"])',
+  ".cm-editor",
+  ".cursor-grab",
+  ".cursor-grabbing",
+].join(", ");
 const FRAME_PAD = 6;
 const PRESSED_PAD = 2;
 const IDLE_SIZE = 14;
@@ -79,7 +87,11 @@ function CursorLayer() {
 
     const findTarget = () => {
       if (!pointer) return null;
-      return document.elementFromPoint(pointer.x, pointer.y)?.closest<HTMLElement>(TARGETS) ?? null;
+      const element = document.elementFromPoint(pointer.x, pointer.y);
+      const native = Boolean(element?.closest(NATIVE_ZONES));
+      root.toggleAttribute("data-native", native);
+      if (native) return null;
+      return element?.closest<HTMLElement>(TARGETS) ?? null;
     };
 
     const onMove = (event: PointerEvent) => {
@@ -174,7 +186,7 @@ function CursorLayer() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="group/cursor pointer-events-none fixed inset-0 z-[2147483647] opacity-0 transition-opacity duration-200 data-visible:opacity-100 [.cursor-hidden_&]:opacity-0!"
+      className="group/cursor pointer-events-none fixed inset-0 z-[2147483647] opacity-0 transition-opacity duration-200 data-native:opacity-0! data-visible:opacity-100 [.cursor-hidden_&]:opacity-0!"
     >
       <div ref={frameRef} className="absolute top-0 left-0 opacity-0 will-change-transform">
         <span className="border-primary absolute top-0 left-0 size-2 border-t-[1.5px] border-l-[1.5px]" />
