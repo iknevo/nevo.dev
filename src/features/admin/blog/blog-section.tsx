@@ -52,7 +52,7 @@ export default function BlogSection() {
                     <Link
                       href={`/admin/blog/edit/${post._id}`}
                       aria-label={`Edit ${post.title}`}
-                      className={rowClasses}
+                      className={cn(rowClasses, "no-cursor")}
                     >
                       <RowIndex index={index} />
                       <span className="min-w-0 flex-1">

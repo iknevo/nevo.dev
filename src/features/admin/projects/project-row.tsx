@@ -34,7 +34,7 @@ export default function ProjectRow({ project, index, onEnter, onLeave }: Props) 
         }}
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
-        className={rowClasses}
+        className={cn(rowClasses, "no-cursor")}
       >
         <RowIndex index={index} />
         <span className="min-w-0 flex-1">

@@ -116,7 +116,7 @@ export default function ExperienceSection() {
                   <button
                     type="button"
                     aria-label={`Edit ${item.title} at ${item.company}`}
-                    className={rowClasses}
+                    className={cn(rowClasses, "no-cursor")}
                     onClick={() => onOpenEdit(item._id)}
                   >
                     <RowIndex index={index} />
