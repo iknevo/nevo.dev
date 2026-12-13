@@ -77,6 +77,24 @@ html {
   margin-top: 0.5rem;
   list-style-type: disc;
 }
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+.fade-in-later {
+  animation: fade-in-up 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: calc(0.5s + var(--fade-index, 0) * 0.1s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-later {
+    animation: none;
+  }
+}
+
 .animateUp {
   will-change: transform;
 }

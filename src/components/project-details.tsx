@@ -1,12 +1,11 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
 import { useLenis } from "lenis/react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import { useLayoutEffect, useRef } from "react";
+import { type CSSProperties, useLayoutEffect } from "react";
 
 import ImageWithLightbox from "@/src/components/image-with-lightbox";
 import TransitionLink from "@/src/components/transition-link";
@@ -19,12 +18,14 @@ import RelatedProjects from "./related-projects";
 interface Props {
   id: string;
 }
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const fade = (index: number) => ({ "--fade-index": index }) as CSSProperties;
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function ProjectDetails({ id }: Props) {
   const { data: project, isLoading, isError, refetch, isFetching } = useGetProject(id);
   const lenis = useLenis();
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const scrollToTop = () => {
@@ -44,32 +45,9 @@ export default function ProjectDetails({ id }: Props) {
     }
   }, [isLoading, project]);
 
-  useGSAP(
-    () => {
-      if (!containerRef.current || !project) return;
-
-      gsap.set(".fade-in-later", {
-        autoAlpha: 0,
-        y: 30,
-      });
-      const tl = gsap.timeline({
-        delay: 0.5,
-      });
-      tl.to(".fade-in-later", {
-        autoAlpha: 1,
-        y: 0,
-        stagger: 0.1,
-      });
-      return () => {
-        tl.kill();
-      };
-    },
-    { scope: containerRef, dependencies: [project, isLoading] }
-  );
-
   return (
     <section className="pt-5 pb-14">
-      <div className="container" ref={containerRef}>
+      <div className="container">
         <TransitionLink
           href="/"
           className="group mb-12 inline-flex h-12 items-center gap-2 md:mb-16"
@@ -95,12 +73,20 @@ export default function ProjectDetails({ id }: Props) {
         ) : (
           <>
             <header className="mb-10 md:mb-14">
-              <p className="fade-in-later mb-4 font-mono text-sm text-white/50">{project.year}</p>
-              <h1 className="fade-in-later font-anton text-5xl leading-[0.95] break-words uppercase sm:text-6xl lg:text-8xl">
+              <p className="fade-in-later mb-4 font-mono text-sm text-white/50" style={fade(0)}>
+                {project.year}
+              </p>
+              <h1
+                className="fade-in-later font-anton text-5xl leading-[0.95] break-words uppercase sm:text-6xl lg:text-8xl"
+                style={fade(1)}
+              >
                 {project.name}
               </h1>
               {(project.liveUrl || project.sourceCode) && (
-                <div className="fade-in-later mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm">
+                <div
+                  className="fade-in-later mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm"
+                  style={fade(2)}
+                >
                   {[
                     { label: "Live site", url: project.liveUrl },
                     { label: "Source code", url: project.sourceCode },
@@ -125,7 +111,7 @@ export default function ProjectDetails({ id }: Props) {
               )}
             </header>
 
-            <figure className="fade-in-later relative">
+            <figure className="fade-in-later relative" style={fade(3)}>
               <ImageWithLightbox
                 src={project.thumbnail}
                 alt={`${project.name} project preview`}
@@ -145,13 +131,16 @@ export default function ProjectDetails({ id }: Props) {
 
             <div className="mt-14 space-y-14 md:mt-20">
               {project.description && (
-                <p className="fade-in-later text-xl leading-relaxed text-white/85 sm:text-2xl">
+                <p
+                  className="fade-in-later text-xl leading-relaxed text-white/85 sm:text-2xl"
+                  style={fade(4)}
+                >
                   {project.description}
                 </p>
               )}
 
               {project.features.length > 0 && (
-                <div className="fade-in-later">
+                <div className="fade-in-later" style={fade(5)}>
                   <h2 className="mb-5 font-mono text-sm text-white/45">Key features</h2>
                   <ul className="divide-y divide-white/10 border-y border-white/10">
                     {project.features.map((feature) => (
@@ -170,7 +159,7 @@ export default function ProjectDetails({ id }: Props) {
               )}
 
               {project.techStack.length > 0 && (
-                <div className="fade-in-later">
+                <div className="fade-in-later" style={fade(6)}>
                   <h2 className="mb-4 font-mono text-sm text-white/45">Stack</h2>
                   <ul className="flex flex-wrap gap-2 font-mono text-sm">
                     {project.techStack.map((tech) => (

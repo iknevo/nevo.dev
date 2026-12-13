@@ -2,11 +2,13 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { preloaderWillPlay } from "@/src/components/preloader";
 
 gsap.registerPlugin(useGSAP);
+
+let hasHydrated = false;
 
 type Props = {
   children: React.ReactNode;
@@ -16,12 +18,17 @@ type Props = {
 export default function PageTransition({ children, skipWhenPreloading = false }: Props) {
   const scope = useRef<HTMLDivElement>(null);
   const skipRef = useRef<boolean | null>(null);
+  const [coverOnMount] = useState(() => hasHydrated);
+
+  useEffect(() => {
+    hasHydrated = true;
+  }, []);
 
   useGSAP(
     () => {
-      skipRef.current ??= skipWhenPreloading && preloaderWillPlay();
+      skipRef.current ??= !coverOnMount || (skipWhenPreloading && preloaderWillPlay());
       if (skipRef.current) {
-        gsap.set(".page-transition", { yPercent: -100 });
+        gsap.set(".page-transition", { y: 0, yPercent: -100 });
         return;
       }
 
@@ -45,7 +52,10 @@ export default function PageTransition({ children, skipWhenPreloading = false }:
 
   return (
     <div ref={scope}>
-      <div className="page-transition fixed inset-0 z-[9999999] overflow-hidden bg-black">
+      <div
+        className="page-transition fixed inset-0 z-[9999999] overflow-hidden bg-black"
+        style={coverOnMount ? undefined : { transform: "translateY(-100%)" }}
+      >
         <div className="page-transition--inner bg-primary-dark absolute inset-0 translate-y-full" />
       </div>
       {children}
