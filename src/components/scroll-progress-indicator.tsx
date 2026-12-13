@@ -14,6 +14,7 @@ export default function ScrollProgressIndicator() {
   const [hidden, setHidden] = useState(true);
   const lenis = useLenis();
   const ticksRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const barRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(-1);
   const hiddenRef = useRef(true);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -24,6 +25,8 @@ export default function ScrollProgressIndicator() {
     const handleScroll = ({ progress }: Lenis) => {
       const clamped = Math.min(Math.max(progress, 0), 1);
       const activeIndex = Math.round(clamped * (TICK_COUNT - 1));
+
+      if (barRef.current) barRef.current.style.height = `${clamped * 100}%`;
 
       if (activeIndex !== activeIndexRef.current) {
         activeIndexRef.current = activeIndex;
@@ -64,7 +67,10 @@ export default function ScrollProgressIndicator() {
         hidden ? "opacity-0" : "opacity-100"
       )}
     >
-      <div className="flex flex-col items-end" style={{ gap: TICK_GAP_PX }}>
+      <div className="h-37.5 w-1.5 overflow-hidden rounded-full bg-white/10 xl:hidden">
+        <div ref={barRef} className="bg-primary w-full rounded-full" style={{ height: "0%" }} />
+      </div>
+      <div className="flex flex-col items-end max-xl:hidden" style={{ gap: TICK_GAP_PX }}>
         {Array.from({ length: TICK_COUNT }, (_, index) => (
           <span
             key={index}
