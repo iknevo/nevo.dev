@@ -62,7 +62,7 @@ export default function ScrollProgressIndicator() {
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none fixed top-1/2 right-[2%] -translate-y-1/2 transition-opacity duration-500",
+        "pointer-events-none fixed top-[50svh] right-[2%] -translate-y-1/2 transition-opacity duration-500",
         EASE_OUT_EXPO,
         hidden ? "opacity-0" : "opacity-100"
       )}
