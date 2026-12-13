@@ -9,7 +9,7 @@ type Props = {
 
 export default function Layout({ children }: Props) {
   return (
-    <div className="dark min-h-screen px-6 pb-24 md:px-0">
+    <div className="dark min-h-screen pb-24">
       <div className="container">
         <AdminHeader />
         <AdminNav />

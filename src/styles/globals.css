@@ -33,32 +33,34 @@
 }
 
 .container {
+  --container-gutter: 1.5rem;
   width: 100%;
-  margin: 0 auto;
-  max-width: var(--container-max-width-2xl);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+  max-width: calc(var(--container-max-width-2xl) + var(--container-gutter) * 2);
 }
 
 @media (min-width: 640px) {
   .container {
-    max-width: var(--container-max-width-sm);
+    max-width: calc(var(--container-max-width-sm) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 768px) {
   .container {
-    max-width: var(--container-max-width-md);
+    max-width: calc(var(--container-max-width-md) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 1024px) {
   .container {
-    max-width: var(--container-max-width-lg);
+    max-width: calc(var(--container-max-width-lg) + var(--container-gutter) * 2);
   }
 }
 
 @media (min-width: 1280px) {
   .container {
-    max-width: var(--container-max-width-xl);
+    max-width: calc(var(--container-max-width-xl) + var(--container-gutter) * 2);
   }
 }
 

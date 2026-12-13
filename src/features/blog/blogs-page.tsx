@@ -12,7 +12,7 @@ export default function BlogsPage() {
   const { data: posts = [], isLoading } = useGetPosts();
 
   return (
-    <section className="px-6 pt-5 pb-14 md:px-0">
+    <section className="pt-5 pb-14">
       <div className="container">
         <TransitionLink
           href="/"

@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="container px-8 md:px-0">
+    <>
       <Banner />
       <AboutMe />
       <Stack />
       <Experiences />
       <ProjectList />
-    </div>
+    </>
   );
 }

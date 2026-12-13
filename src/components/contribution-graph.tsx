@@ -196,7 +196,7 @@ export default function ContributionGraph({ calendar: initialCalendar, username 
   };
 
   return (
-    <div ref={rootRef} className="mx-auto mb-10 w-full max-w-3xl px-6 text-left md:px-0">
+    <div ref={rootRef} className="mx-auto mb-10 w-full max-w-3xl text-left">
       <div className="mb-2 flex items-center justify-between gap-4 font-mono text-xs text-white/55 tabular-nums md:text-[13px]">
         <p>
           <span className="hidden sm:inline">GitHub activity · </span>

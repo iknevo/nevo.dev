@@ -30,7 +30,7 @@ export default function PostPreview({ id }: Props) {
   }, [externalUrl]);
 
   return (
-    <section className="selection:!bg-primary px-6 pt-5 pb-14 select-text md:px-0">
+    <section className="selection:!bg-primary pt-5 pb-14 select-text">
       <div className="container">
         <TransitionLink
           href="/blog"

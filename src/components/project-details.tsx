@@ -67,7 +67,7 @@ export default function ProjectDetails({ id }: Props) {
   );
 
   return (
-    <section className="px-6 pt-5 pb-14 md:px-0">
+    <section className="pt-5 pb-14">
       <div className="container" ref={containerRef}>
         <TransitionLink
           href="/"
