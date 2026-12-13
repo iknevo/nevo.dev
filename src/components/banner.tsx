@@ -108,13 +108,13 @@ export default function Banner() {
             className="banner-title slide-up-and-fade font-anton mb-6 flex flex-col leading-[0.92] uppercase"
             style={{ fontSize: "clamp(3rem, 14vw, 7.5rem)" }}
           >
-            <span className="text-primary cursor">Full-Stack</span>
-            <span className="cursor text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.9)] md:[-webkit-text-stroke:2px_rgb(255_255_255/0.9)]">
+            <span className="text-primary">Full-Stack</span>
+            <span className="text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.9)] md:[-webkit-text-stroke:2px_rgb(255_255_255/0.9)]">
               Developer
             </span>
           </h1>
           <ShinyText
-            className="slide-up-and-fade cursor text-lg md:text-xl"
+            className="slide-up-and-fade text-lg md:text-xl"
             text="Hi! I'm Ahmed also known as NEVO. A Full Stack Developer with hands-on experience through building high-performance, scalable, and responsive web solutions."
           />
           <Magnet magnetStrength={4} disabled={isMobile}>
@@ -122,7 +122,7 @@ export default function Banner() {
               href="/blog"
               className={buttonClasses(
                 "primary",
-                "banner-Button slide-up-and-fade cursor text-primary-foreground mt-9 px-6 py-3 text-base font-semibold transition-colors duration-500 hover:text-black sm:text-lg"
+                "banner-Button slide-up-and-fade text-primary-foreground mt-9 px-6 py-3 text-base font-semibold transition-colors duration-500 hover:text-black sm:text-lg"
               )}
             >
               <ButtonFill />
@@ -131,7 +131,7 @@ export default function Banner() {
           </Magnet>
         </div>
 
-        <div className="cursor lg:mb-20">
+        <div className="lg:mb-20">
           <code
             ref={codeRef}
             className="slide-up-and-fade flex flex-col text-xs tracking-wider text-white/80 md:text-sm lg:tracking-widest lg:text-white"

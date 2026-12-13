@@ -74,7 +74,7 @@ export default function AboutMe() {
         <p className="slide-up-and-fade border-b border-white/10 pb-3 text-gray-400">This is me.</p>
 
         <div className="grid items-start gap-12 pt-10 md:grid-cols-12 md:gap-8 md:pt-14">
-          <div className="cursor md:col-span-5">
+          <div className="md:col-span-5">
             <h3 className="slide-up-and-fade font-anton text-6xl leading-none uppercase sm:text-7xl">
               I&apos;m <span className="text-primary">Ahmed</span>.
             </h3>
@@ -94,7 +94,7 @@ export default function AboutMe() {
             </dl>
           </div>
 
-          <div className="cursor space-y-6 text-lg leading-relaxed text-white/70 md:col-span-6 md:col-start-7 md:text-xl">
+          <div className="space-y-6 text-lg leading-relaxed text-white/70 md:col-span-6 md:col-start-7 md:text-xl">
             <p className="slide-up-and-fade">
               I&apos;m a <span className="text-white">full-stack developer</span> who turns ideas
               into working products. I handle the whole journey: the data and the API behind the
@@ -112,7 +112,7 @@ export default function AboutMe() {
           </div>
         </div>
 
-        <p className="cursor slide-up-and-fade font-anton mt-24 text-center text-4xl leading-[1.05] text-balance uppercase sm:text-5xl lg:text-7xl">
+        <p className="slide-up-and-fade font-anton mt-24 text-center text-4xl leading-[1.05] text-balance uppercase sm:text-5xl lg:text-7xl">
           <span className="text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.85)] md:[-webkit-text-stroke:1.5px_rgb(255_255_255/0.85)]">
             I can&apos;t stop
           </span>{" "}
