@@ -107,7 +107,7 @@ const app = new Hono()
       if (!data.sortIndex) {
         data.sortIndex = existing.sortIndex;
       }
-      const exp = await Experience.findByIdAndUpdate(id, data);
+      const exp = await Experience.findByIdAndUpdate(id, data, { new: true });
       if (!exp) {
         return c.json({ message: "experience not found" }, status.BAD_REQUEST);
       }

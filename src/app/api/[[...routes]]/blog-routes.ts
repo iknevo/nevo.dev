@@ -1,8 +1,10 @@
 import { Hono } from "hono";
+import { getCookie, setCookie } from "hono/cookie";
 import status from "http-status";
 import mongoose from "mongoose";
 import { z } from "zod";
 
+import { env } from "@/src/config/env";
 import { blogSchema } from "@/src/definitions/blog-validation";
 import {
   deriveCloudinaryPublicId,
@@ -229,11 +231,28 @@ const app = new Hono()
     ),
     async (c) => {
       const { id } = c.req.valid("param");
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return c.json({ error: "Not Found" }, status.NOT_FOUND);
+      }
+      const cookieName = `viewed_${id}`;
+      if (getCookie(c, cookieName)) {
+        return c.json({ success: true });
+      }
       await dbConnect();
-      const post = await Blog.findByIdAndUpdate(id, { $inc: { views: 1 } });
+      const post = await Blog.findOneAndUpdate(
+        { _id: id, hide: { $ne: true }, externalUrl: { $in: [null, ""] } },
+        { $inc: { views: 1 } }
+      );
       if (!post) {
         return c.json({ error: "Not Found" }, status.NOT_FOUND);
       }
+      setCookie(c, cookieName, "1", {
+        path: `/api/blog/${id}/view`,
+        maxAge: 60 * 60 * 24,
+        httpOnly: true,
+        sameSite: "Lax",
+        secure: env.production,
+      });
       return c.json({ success: true });
     }
   )

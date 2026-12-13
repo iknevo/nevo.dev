@@ -28,6 +28,16 @@ const app = new Hono()
       return c.json({ message: "No resume uploaded yet" }, status.NOT_FOUND);
     }
 
+    const etag = `"${resume.publicId ?? ""}-${new Date(resume.updatedAt).getTime()}"`;
+    const cacheHeaders = {
+      ETag: etag,
+      "Cache-Control": "public, max-age=0, s-maxage=600, stale-while-revalidate=86400",
+    };
+
+    if (c.req.header("if-none-match") === etag) {
+      return c.body(null, 304, cacheHeaders);
+    }
+
     const pdfResponse = await fetch(resume.url);
     if (!pdfResponse.ok) {
       return c.json({ message: "Failed to fetch resume" }, status.INTERNAL_SERVER_ERROR);
@@ -36,6 +46,7 @@ const app = new Hono()
     const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
 
     return c.newResponse(pdfBuffer, 200, {
+      ...cacheHeaders,
       "Content-Type": "application/pdf",
       "Content-Disposition": 'inline; filename="ahmed_abdelhafiez_fullstack_developer.pdf"',
     });
