@@ -67,9 +67,7 @@ export default function RootLayout({
             duration: 1.4,
           }}
         >
-          <main>
-            <Providers>{children}</Providers>
-          </main>
+          <Providers>{children}</Providers>
         </ReactLenis>
         <Analytics />
       </body>

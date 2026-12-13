@@ -13,7 +13,7 @@ export default function Layout({ children }: Props) {
       <div className="container">
         <AdminHeader />
         <AdminNav />
-        <div className="pt-12 md:pt-16">{children}</div>
+        <main className="pt-12 md:pt-16">{children}</main>
       </div>
       <SheetsProvider />
       <ScrollProgressIndicator />
