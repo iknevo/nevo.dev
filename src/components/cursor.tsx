@@ -10,6 +10,28 @@ const FOLLOW_SMOOTHING = 0.07;
 
 type Box = { x: number; y: number; w: number; h: number; o: number };
 
+function frameRect(target: HTMLElement) {
+  const parts = target.querySelectorAll<HTMLElement>("[data-cursor-part]");
+  if (parts.length === 0) return target.getBoundingClientRect();
+
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  parts.forEach((part) => {
+    const rect = part.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
+    if (Number(getComputedStyle(part).opacity) < 0.5) return;
+    left = Math.min(left, rect.left);
+    top = Math.min(top, rect.top);
+    right = Math.max(right, rect.right);
+    bottom = Math.max(bottom, rect.bottom);
+  });
+
+  if (left === Infinity) return target.getBoundingClientRect();
+  return { left, top, width: right - left, height: bottom - top };
+}
+
 export default function Cursor() {
   // null until we know the pointer type, so the cursor never mounts (and flashes) on touch devices.
   const [isTouchDevice, setIsTouchDevice] = useState<boolean | null>(null);
@@ -115,7 +137,7 @@ function CursorLayer() {
       };
 
       if (target?.isConnected) {
-        const rect = target.getBoundingClientRect();
+        const rect = frameRect(target);
         const pad = pressed ? PRESSED_PAD : FRAME_PAD;
         goal.x = rect.left - pad;
         goal.y = rect.top - pad;

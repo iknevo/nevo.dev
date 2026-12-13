@@ -230,6 +230,7 @@ export default function ProjectList() {
                     </RollingLabel>
                   </span>
                   <span
+                    data-cursor-part
                     aria-hidden={showingAll}
                     className={cn(
                       "grid transition-[grid-template-columns,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
@@ -240,7 +241,10 @@ export default function ProjectList() {
                       ({projects.length.toString().padStart(2, "0")})
                     </span>
                   </span>
-                  <span className="group-hover/more:border-primary group-hover/more:bg-primary ml-4 flex size-11 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 group-hover/more:text-black">
+                  <span
+                    data-cursor-part
+                    className="group-hover/more:border-primary group-hover/more:bg-primary ml-4 flex size-11 items-center justify-center rounded-full border border-white/25 transition-colors duration-300 group-hover/more:text-black"
+                  >
                     <ArrowDown
                       aria-hidden="true"
                       className={cn(
@@ -270,6 +274,7 @@ function RollingLabel({
 }) {
   return (
     <span
+      data-cursor-part
       aria-hidden={!visible}
       className={cn(
         "relative col-start-1 row-start-1 whitespace-nowrap transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
