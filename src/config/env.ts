@@ -1,28 +1,47 @@
-function getEnv(key: string, required = true): string {
-  const value = process.env[key];
-  if (!value && required) {
-    throw new Error(`❌ Missing environment variable: ${key}`);
-  }
-  return value || "";
-}
+import { createEnv } from "@t3-oss/env-nextjs";
+import { z } from "zod";
+
+const validated = createEnv({
+  server: {
+    DB_URI: z.string().min(1),
+    DB_NAME: z.string().min(1).default("nevo"),
+    JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+    JWT_EXPIRES_IN_DAYS: z.coerce.number().int().positive(),
+    CLOUDINARY_CLOUD_NAME: z.string().min(1),
+    CLOUDINARY_API_KEY: z.string().min(1),
+    CLOUDINARY_API_SECRET: z.string().min(1),
+    RESEND_API_KEY: z.string().min(1),
+    GITHUB_TOKEN: z.string().min(1).optional(),
+  },
+  client: {
+    NEXT_PUBLIC_APP_URL: z.url(),
+  },
+  shared: {
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  },
+  experimental__runtimeEnv: {
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NODE_ENV: process.env.NODE_ENV,
+  },
+  emptyStringAsUndefined: true,
+});
 
 export const env = {
-  NEXT_PUBLIC_APP_URL: getEnv("NEXT_PUBLIC_APP_URL"),
-  nodeEnv: process.env.NODE_ENV || "development",
-  development: process.env.NODE_ENV === "development",
-  production: process.env.NODE_ENV === "production",
-  port: Number(process.env.PORT) || 8000,
-  database: getEnv("DB_URI"),
-  databaseName: getEnv("DB_NAME", false) || "nevo",
+  NEXT_PUBLIC_APP_URL: validated.NEXT_PUBLIC_APP_URL,
+  nodeEnv: validated.NODE_ENV,
+  development: validated.NODE_ENV === "development",
+  production: validated.NODE_ENV === "production",
+  database: validated.DB_URI,
+  databaseName: validated.DB_NAME,
   jwt: {
-    secret: getEnv("JWT_SECRET"),
-    expiresInDays: +getEnv("JWT_EXPIRES_IN_DAYS"),
+    secret: validated.JWT_SECRET,
+    expiresInDays: validated.JWT_EXPIRES_IN_DAYS,
   },
   cloudinary: {
-    cloud_name: getEnv("CLOUDINARY_CLOUD_NAME"),
-    api_key: getEnv("CLOUDINARY_API_KEY"),
-    api_secret: getEnv("CLOUDINARY_API_SECRET"),
+    cloud_name: validated.CLOUDINARY_CLOUD_NAME,
+    api_key: validated.CLOUDINARY_API_KEY,
+    api_secret: validated.CLOUDINARY_API_SECRET,
   },
-  resendKey: getEnv("RESEND_API_KEY"),
-  githubToken: getEnv("GITHUB_TOKEN", false),
+  resendKey: validated.RESEND_API_KEY,
+  githubToken: validated.GITHUB_TOKEN,
 };
