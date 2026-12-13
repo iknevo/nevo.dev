@@ -58,7 +58,6 @@
     "next": "16.0.10",
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
-    "react-animated-cursor": "^2.11.2",
     "react-dom": "19.2.3",
     "react-hook-form": "^7.62.0",
     "react-markdown": "^10.1.0",
