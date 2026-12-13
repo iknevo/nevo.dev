@@ -1,271 +1,237 @@
 "use client";
 
-import { cn } from "../lib/utils";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const STAR_COUNT = 260;
+const PRIMARY = [216, 78, 44] as const;
+const SPACING = { mobile: 26, desktop: 34 };
+const BASE_ALPHA = 0.08;
+const BASE_RADIUS = 0.9;
+const PEAK_ALPHA = 0.75;
+const PEAK_RADIUS = 2;
+const CURSOR_RADIUS = 140;
+const HEAT_DECAY = 0.9;
+const SPARK_COUNT = 3;
+const SPARK_LIFE_S = 3.2;
+const SPARK_PEAK = 0.45;
+const SPARK_GAP_S = { min: 1.4, max: 3 };
 
-const LAYERS = ["far", "near"] as const;
+type Spark = { index: number; born: number };
 
 interface Props {
   subtle?: boolean;
 }
 
-type StarLayer = (typeof LAYERS)[number];
-
-type Star = {
-  layer: StarLayer;
-  x: number;
-  y: number;
-  size: number;
-  opacity: number;
-  core: string;
-  glow: string;
-  flicker: number;
-  spike: boolean;
-};
-
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildStar(i: number): Star {
-  const rnd = mulberry32(i * 2654435761 + 0x5f356495);
-
-  const luminance = Math.pow(rnd(), 2.7);
-  const size = 0.7 + luminance * 2.1;
-  const opacity = Math.min(1, Math.max(0.1, 0.28 + luminance * 0.72 + (rnd() - 0.5) * 0.2));
-
-  const hue = rnd();
-  let core = "#ffffff";
-  let glowRgb = "255,255,255";
-  if (hue < 0.15) {
-    core = "#bfd0ff";
-    glowRgb = "173,196,255";
-  } else if (hue < 0.23) {
-    core = "#ffe7c4";
-    glowRgb = "255,208,158";
-  } else if (hue < 0.36) {
-    core = "#e3e9ff";
-    glowRgb = "210,222,255";
-  }
-
-  const glow =
-    luminance > 0.35
-      ? [
-          `0 0 ${(size * 1.6).toFixed(1)}px rgba(${glowRgb},0.5)`,
-          `0 0 ${(size * 4).toFixed(1)}px rgba(${glowRgb},0.25)`,
-          `0 0 ${(size * 9).toFixed(1)}px rgba(${glowRgb},0.1)`,
-        ].join(", ")
-      : "none";
-
-  const flickerRoll = rnd();
-  const flicker = flickerRoll < 0.3 ? 0 : flickerRoll < 0.6 ? 0.35 : 0.7 + rnd() * 0.3;
-
-  const layer = luminance > 0.5 ? (rnd() < 0.75 ? "near" : "far") : rnd() < 0.4 ? "near" : "far";
-
-  return {
-    layer,
-    x: rnd() * 100,
-    y: rnd() * 100,
-    size,
-    opacity,
-    core,
-    glow,
-    flicker,
-    spike: luminance > 0.9,
-  };
-}
-
-function buildTwinkle(star: HTMLElement, cfg: Star) {
-  const base = cfg.opacity;
-  const strength = cfg.flicker * (0.15 + base * 0.55);
-  const tl = gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0, 2) });
-
-  let t = 0;
-  const bursts = 3 + Math.round(gsap.utils.random(2, 4));
-  for (let i = 0; i < bursts; i++) {
-    const dip = strength * gsap.utils.random(0.5, 1);
-    const fadeIn = gsap.utils.random(0.15, 0.6);
-    const fadeOut = gsap.utils.random(0.3, 1.4);
-    tl.to(
-      star,
-      { opacity: Math.max(0.06, base - dip), duration: fadeIn, ease: "sine.inOut" },
-      t
-    ).to(star, { opacity: base, duration: fadeOut, ease: "sine.inOut" }, t + fadeIn);
-    t += fadeIn + fadeOut + gsap.utils.random(0.2, 2.5);
-  }
-
-  if (cfg.size >= 1.9) {
-    tl.to(
-      star,
-      {
-        opacity: Math.min(1, base + 0.18),
-        scale: 1.05,
-        duration: 0.22,
-        ease: "sine.inOut",
-      },
-      t + gsap.utils.random(0.4, 2)
-    ).to(star, { opacity: base, scale: 1, duration: 0.5, ease: "sine.inOut" });
-  }
-
-  return tl;
-}
-
 export default function ParticleBackground({ subtle = false }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const starsByLayer = useMemo(() => {
-    const stars = Array.from({ length: subtle ? 160 : STAR_COUNT }, (_, i) => buildStar(i));
-    const grouped: Record<StarLayer, Star[]> = { far: [], near: [] };
-    stars.forEach((star) => grouped[star.layer].push(star));
-    return {
-      far: grouped.far,
-      near: grouped.near,
-      ordered: [...grouped.far, ...grouped.near],
-    };
-  }, [subtle]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
     () => {
-      const container = containerRef.current;
-      if (!container) return;
+      const root = rootRef.current;
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext("2d");
+      if (!root || !canvas || !ctx) return;
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const elements = container.querySelectorAll<HTMLElement>(".star");
 
-      if (!reduced) {
-        starsByLayer.ordered.forEach((cfg, i) => {
-          if (cfg.flicker > 0) buildTwinkle(elements[i], cfg);
-        });
+      let dpr = 1;
+      let width = 0;
+      let height = 0;
+      let spacing = SPACING.desktop;
+      let cols = 0;
+      let rows = 0;
+      let originX = 0;
+      let originY = 0;
+      let heat = new Float32Array(0);
+      let base: HTMLCanvasElement | null = null;
+      let pointer: { x: number; y: number } | null = null;
+      let sparks: Spark[] = [];
+      let dirty = true;
 
-        const scrollLayers = container.querySelectorAll<HTMLElement>(".star-scroll");
-        gsap.to(scrollLayers[0], {
-          y: -40,
-          ease: "none",
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 0,
-            end: "max",
-            scrub: 0.8,
-          },
-        });
-        gsap.to(scrollLayers[1], {
-          y: -90,
-          ease: "none",
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 0,
-            end: "max",
-            scrub: 0.8,
-          },
-        });
+      const dotX = (index: number) => originX + (index % cols) * spacing;
+      const dotY = (index: number) => originY + Math.floor(index / cols) * spacing;
 
-        const banner = document.querySelector<HTMLElement>("#banner");
-        if (banner) {
-          gsap.to(container, {
-            opacity: 0.3,
-            ease: "none",
-            scrollTrigger: {
-              trigger: banner,
-              start: "bottom 90%",
-              end: "bottom 45%",
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          });
+      const buildBase = () => {
+        base = document.createElement("canvas");
+        base.width = canvas.width;
+        base.height = canvas.height;
+        const layer = base.getContext("2d");
+        if (!layer) return;
+        layer.scale(dpr, dpr);
+        layer.fillStyle = `rgba(255,255,255,${BASE_ALPHA})`;
+        layer.beginPath();
+        for (let i = 0; i < cols * rows; i++) {
+          const x = dotX(i);
+          const y = dotY(i);
+          layer.moveTo(x + BASE_RADIUS, y);
+          layer.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
         }
+        layer.fill();
+      };
 
-        if (!window.matchMedia("(pointer: coarse)").matches) {
-          const mouseLayers = container.querySelectorAll<HTMLElement>("[data-mouse-layer]");
-          const toFarX = gsap.quickTo(mouseLayers[0], "x", { duration: 0.9, ease: "power3.out" });
-          const toFarY = gsap.quickTo(mouseLayers[0], "y", { duration: 0.9, ease: "power3.out" });
-          const toNearX = gsap.quickTo(mouseLayers[1], "x", { duration: 0.9, ease: "power3.out" });
-          const toNearY = gsap.quickTo(mouseLayers[1], "y", { duration: 0.9, ease: "power3.out" });
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        spacing = width < 768 ? SPACING.mobile : SPACING.desktop;
+        cols = Math.floor(width / spacing) + 1;
+        rows = Math.floor(height / spacing) + 1;
+        originX = (width - (cols - 1) * spacing) / 2;
+        originY = (height - (rows - 1) * spacing) / 2;
+        heat = new Float32Array(cols * rows);
+        sparks = [];
+        buildBase();
+        dirty = true;
+      };
 
-          const onMove = (e: PointerEvent) => {
-            const nx = (e.clientX / window.innerWidth) * 2 - 1;
-            const ny = (e.clientY / window.innerHeight) * 2 - 1;
-            toFarX(nx * 12);
-            toFarY(ny * 7);
-            toNearX(nx * 26);
-            toNearY(ny * 15);
-          };
+      const drawBase = () => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (base) ctx.drawImage(base, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
 
-          window.addEventListener("pointermove", onMove);
-          return () => window.removeEventListener("pointermove", onMove);
-        }
+      const drawDot = (index: number, glow: number, warmth: number) => {
+        const r = Math.round(255 + (PRIMARY[0] - 255) * warmth);
+        const g = Math.round(255 + (PRIMARY[1] - 255) * warmth);
+        const b = Math.round(255 + (PRIMARY[2] - 255) * warmth);
+        const alpha = BASE_ALPHA + (PEAK_ALPHA - BASE_ALPHA) * glow;
+        const radius = BASE_RADIUS + (PEAK_RADIUS - BASE_RADIUS) * glow;
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.beginPath();
+        ctx.arc(dotX(index), dotY(index), radius, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      if (reduced) {
+        drawBase();
+        return () => window.removeEventListener("resize", resize);
       }
-    },
-    { scope: containerRef }
-  );
 
-  const renderStars = (layer: StarLayer) =>
-    starsByLayer[layer].map((star) => (
-      <div
-        key={`${layer}-${star.x}-${star.y}`}
-        className="star absolute rounded-full"
-        style={{
-          left: `${star.x}%`,
-          top: `${star.y}%`,
-          width: star.size,
-          height: star.size,
-          background: star.core,
-          boxShadow: star.glow,
-          opacity: star.opacity,
-        }}
-      >
-        {star.spike && (
-          <>
-            <span
-              aria-hidden
-              className="star-spike"
-              style={{
-                width: star.size * 7,
-                height: 1,
-                background: `linear-gradient(90deg, transparent, ${star.core}, transparent)`,
-              }}
-            />
-            <span
-              aria-hidden
-              className="star-spike star-spike--v"
-              style={{
-                width: star.size * 7,
-                height: 1,
-                background: `linear-gradient(90deg, transparent, ${star.core}, transparent)`,
-              }}
-            />
-          </>
-        )}
-      </div>
-    ));
+      const onMove = (event: PointerEvent) => {
+        pointer = { x: event.clientX, y: event.clientY };
+        dirty = true;
+      };
+      const onLeave = () => {
+        pointer = null;
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
+
+      let previous = performance.now();
+      let nextSparkAt = previous / 1000 + 0.6;
+
+      let frame = requestAnimationFrame(function tick(now) {
+        frame = requestAnimationFrame(tick);
+        const seconds = now / 1000;
+        const dt = Math.min(0.1, (now - previous) / 1000);
+        previous = now;
+
+        if (seconds >= nextSparkAt && cols * rows > 0) {
+          sparks.push({ index: Math.floor(Math.random() * cols * rows), born: seconds });
+          if (sparks.length > SPARK_COUNT) sparks.shift();
+          nextSparkAt =
+            seconds + SPARK_GAP_S.min + Math.random() * (SPARK_GAP_S.max - SPARK_GAP_S.min);
+        }
+        sparks = sparks.filter((spark) => seconds - spark.born < SPARK_LIFE_S);
+
+        if (pointer) {
+          const minCol = Math.max(0, Math.floor((pointer.x - CURSOR_RADIUS - originX) / spacing));
+          const maxCol = Math.min(
+            cols - 1,
+            Math.ceil((pointer.x + CURSOR_RADIUS - originX) / spacing)
+          );
+          const minRow = Math.max(0, Math.floor((pointer.y - CURSOR_RADIUS - originY) / spacing));
+          const maxRow = Math.min(
+            rows - 1,
+            Math.ceil((pointer.y + CURSOR_RADIUS - originY) / spacing)
+          );
+          for (let row = minRow; row <= maxRow; row++) {
+            for (let col = minCol; col <= maxCol; col++) {
+              const index = row * cols + col;
+              const distance = Math.hypot(dotX(index) - pointer.x, dotY(index) - pointer.y);
+              if (distance >= CURSOR_RADIUS) continue;
+              const falloff = 1 - (distance / CURSOR_RADIUS) ** 2;
+              const strength = falloff * falloff;
+              if (strength > heat[index]) heat[index] = strength;
+            }
+          }
+        }
+
+        let hot = false;
+        const decay = Math.exp(-dt / HEAT_DECAY);
+        for (let i = 0; i < heat.length; i++) {
+          if (heat[i] < 0.01) {
+            heat[i] = 0;
+            continue;
+          }
+          heat[i] *= decay;
+          hot = true;
+        }
+
+        if (!hot && sparks.length === 0 && !dirty) return;
+        dirty = false;
+
+        drawBase();
+
+        for (const spark of sparks) {
+          const life = (seconds - spark.born) / SPARK_LIFE_S;
+          const glow = Math.sin(life * Math.PI) ** 2 * SPARK_PEAK;
+          if (heat[spark.index] < glow) drawDot(spark.index, glow, 1);
+        }
+
+        for (let i = 0; i < heat.length; i++) {
+          if (heat[i] > 0) drawDot(i, heat[i], Math.min(1, heat[i] * 2.2));
+        }
+      });
+
+      const banner = document.querySelector<HTMLElement>("#banner");
+      if (banner) {
+        gsap.to(root, {
+          opacity: 0.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: banner,
+            start: "bottom 90%",
+            end: "bottom 45%",
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", resize);
+        window.removeEventListener("pointermove", onMove);
+        document.documentElement.removeEventListener("pointerleave", onLeave);
+      };
+    },
+    { dependencies: [subtle] }
+  );
 
   return (
     <div
-      ref={containerRef}
+      ref={rootRef}
       aria-hidden="true"
-      style={subtle ? { opacity: 0.24 } : undefined}
-      className={cn("pointer-events-none fixed inset-0 -z-10 overflow-hidden", "mix-blend-screen")}
+      style={subtle ? { opacity: 0.6 } : undefined}
+      className="pointer-events-none fixed inset-0 -z-10"
     >
-      {LAYERS.map((layer) => (
-        <div key={layer} className="star-scroll absolute -inset-[15%] will-change-transform">
-          <div data-mouse-layer className="absolute inset-0 will-change-transform">
-            {renderStars(layer)}
-          </div>
-        </div>
-      ))}
+      <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_78%_-5%,rgb(216_78_44/0.07),transparent_70%)]" />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_95%)]"
+      />
     </div>
   );
 }
