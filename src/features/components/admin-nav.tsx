@@ -41,8 +41,8 @@ export default function AdminNav() {
 
   return (
     <nav ref={navRef} aria-label="Admin" className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
-      <ul className="flex w-max min-w-full gap-6 border-b border-white/10 font-mono text-sm md:gap-8">
-        {navItems.map((item, index) => {
+      <ul className="flex w-max min-w-full gap-6 border-b border-white/10 text-base md:gap-8">
+        {navItems.map((item) => {
           const active = item.match(pathname);
           return (
             <li key={item.href}>
@@ -51,22 +51,18 @@ export default function AdminNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group focus-visible:outline-primary -mb-px flex items-baseline gap-2 border-b py-4 whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  "group -mb-px flex items-baseline border-b-2 py-4 font-medium whitespace-nowrap transition-colors duration-300 outline-none",
                   active
                     ? "border-primary text-white"
                     : "border-transparent text-white/50 hover:text-white"
                 )}
               >
                 <span
-                  aria-hidden="true"
-                  className={cn(
-                    "text-xs transition-colors duration-300",
-                    active ? "text-primary" : "group-hover:text-primary text-white/30"
-                  )}
+                  data-cursor-part
+                  className="group-focus-visible:outline-primary -mx-2 -my-1 px-2 py-1 group-focus-visible:outline-2 group-focus-visible:outline-offset-4"
                 >
-                  _{(index + 1).toString().padStart(2, "0")}.
+                  {item.label}
                 </span>
-                {item.label}
               </Link>
             </li>
           );
