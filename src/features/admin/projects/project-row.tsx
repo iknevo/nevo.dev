@@ -1,7 +1,6 @@
 import { PROJECT_CARD_SKILLS_COUNT } from "@/src/config/constants";
 import {
   HiddenTag,
-  RowIndex,
   ViewLink,
   rowClasses,
   rowTitleClasses,
@@ -13,12 +12,11 @@ import { useOpenProject } from "./state/use-open-project";
 
 interface Props {
   project: ProjectResponse;
-  index: number;
   onEnter: () => void;
   onLeave: () => void;
 }
 
-export default function ProjectRow({ project, index, onEnter, onLeave }: Props) {
+export default function ProjectRow({ project, onEnter, onLeave }: Props) {
   const { onOpen } = useOpenProject();
   const stack = project.techStack.slice(0, PROJECT_CARD_SKILLS_COUNT);
   const extra = project.techStack.length - stack.length;
@@ -36,7 +34,6 @@ export default function ProjectRow({ project, index, onEnter, onLeave }: Props) 
         onMouseLeave={onLeave}
         className={cn(rowClasses, "no-cursor")}
       >
-        <RowIndex index={index} />
         <span className="min-w-0 flex-1">
           <span
             className={cn(

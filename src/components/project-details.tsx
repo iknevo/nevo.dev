@@ -73,45 +73,41 @@ export default function ProjectDetails({ id }: Props) {
         ) : (
           <>
             <header className="mb-10 md:mb-14">
-              <p className="fade-in-later mb-4 font-mono text-sm text-white/50" style={fade(0)}>
-                {project.year}
-              </p>
               <h1
                 className="fade-in-later font-anton text-5xl leading-[0.95] break-words uppercase sm:text-6xl lg:text-8xl"
-                style={fade(1)}
+                style={fade(0)}
               >
                 {project.name}
               </h1>
-              {(project.liveUrl || project.sourceCode) && (
-                <div
-                  className="fade-in-later mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm"
-                  style={fade(2)}
-                >
-                  {[
-                    { label: "Live site", url: project.liveUrl },
-                    { label: "Source code", url: project.sourceCode },
-                  ]
-                    .filter((link) => link.url)
-                    .map((link) => (
-                      <a
-                        key={link.label}
-                        href={link.url!}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="group hover:text-primary focus-visible:outline-primary inline-flex items-center gap-1 text-white/80 underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
-                      >
-                        {link.label}
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </a>
-                    ))}
-                </div>
-              )}
+              <div
+                className="fade-in-later mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm"
+                style={fade(1)}
+              >
+                <span className="text-white/50">{project.year}</span>
+                {[
+                  { label: "Live site", url: project.liveUrl },
+                  { label: "Source code", url: project.sourceCode },
+                ]
+                  .filter((link) => link.url)
+                  .map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.url!}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="group hover:text-primary focus-visible:outline-primary inline-flex items-center gap-1 text-white/80 underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                      {link.label}
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+                  ))}
+              </div>
             </header>
 
-            <figure className="fade-in-later relative" style={fade(3)}>
+            <figure className="fade-in-later relative" style={fade(2)}>
               <ImageWithLightbox
                 src={project.thumbnail}
                 alt={`${project.name} project preview`}
@@ -133,14 +129,14 @@ export default function ProjectDetails({ id }: Props) {
               {project.description && (
                 <p
                   className="fade-in-later text-xl leading-relaxed text-white/85 sm:text-2xl"
-                  style={fade(4)}
+                  style={fade(3)}
                 >
                   {project.description}
                 </p>
               )}
 
               {project.features.length > 0 && (
-                <div className="fade-in-later" style={fade(5)}>
+                <div className="fade-in-later" style={fade(4)}>
                   <h2 className="mb-5 font-mono text-sm text-white/45">Key features</h2>
                   <ul className="divide-y divide-white/10 border-y border-white/10">
                     {project.features.map((feature) => (
@@ -159,7 +155,7 @@ export default function ProjectDetails({ id }: Props) {
               )}
 
               {project.techStack.length > 0 && (
-                <div className="fade-in-later" style={fade(6)}>
+                <div className="fade-in-later" style={fade(5)}>
                   <h2 className="mb-4 font-mono text-sm text-white/45">Stack</h2>
                   <ul className="flex flex-wrap gap-2 font-mono text-sm">
                     {project.techStack.map((tech) => (

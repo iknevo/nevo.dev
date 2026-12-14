@@ -21,12 +21,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 
 import AdminSectionButton from "@/src/components/admin-section-button";
-import {
-  HiddenTag,
-  RowIndex,
-  rowClasses,
-  rowTitleClasses,
-} from "@/src/features/admin/shared/admin-list";
+import { HiddenTag, rowClasses, rowTitleClasses } from "@/src/features/admin/shared/admin-list";
 import AdminSection, {
   AdminEmptyState,
   AdminRefreshError,
@@ -106,7 +101,7 @@ export default function ExperienceSection() {
             strategy={verticalListSortingStrategy}
           >
             <div className="border-t border-white/10">
-              {items.map((item, index) => (
+              {items.map((item) => (
                 <SortableItem
                   key={item._id}
                   id={item._id}
@@ -119,15 +114,12 @@ export default function ExperienceSection() {
                     className={cn(rowClasses, "no-cursor")}
                     onClick={() => onOpenEdit(item._id)}
                   >
-                    <RowIndex index={index} />
                     <span className="min-w-0 flex-1">
                       <span className={cn("block", item.hide && "opacity-50")}>
-                        <span className="text-primary block md:text-lg">{item.company}</span>
-                        <span
-                          className={cn(rowTitleClasses, "mt-2 text-2xl leading-tight md:text-3xl")}
-                        >
+                        <span className={cn(rowTitleClasses, "text-2xl leading-tight md:text-3xl")}>
                           {item.title}
                         </span>
+                        <span className="mt-2 block text-white/70 md:text-lg">{item.company}</span>
                       </span>
                       <span className="mt-3 flex flex-wrap items-center gap-3 sm:hidden">
                         <span className="font-mono text-sm text-white/50">

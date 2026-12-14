@@ -22,7 +22,7 @@ export default function SectionTitle({ icon, title, className, classNames }: Pro
       ) : (
         <SectionFlower width={25} className={cn("animate-spin duration-7000", classNames?.icon)} />
       )}
-      <h2 className={cn("text-xl leading-none uppercase", classNames?.title)}>{title}</h2>
+      <h2 className={cn("text-xl leading-none", classNames?.title)}>{title}</h2>
     </div>
   );
 }

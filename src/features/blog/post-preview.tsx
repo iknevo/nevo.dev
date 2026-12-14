@@ -61,7 +61,10 @@ export default function PostPreview({ id }: Props) {
                   Hidden post: only you can see this preview.
                 </p>
               )}
-              <p className="mb-5 font-mono text-sm text-white/50">
+              <h1 className="font-anton text-4xl leading-[1] uppercase sm:text-5xl lg:text-6xl">
+                {post.title}
+              </h1>
+              <p className="mt-5 font-mono text-sm text-white/50">
                 <time dateTime={new Date(post.createdAt).toISOString()}>
                   {format(post.createdAt, "dd MMM yyyy")}
                 </time>
@@ -74,9 +77,6 @@ export default function PostPreview({ id }: Props) {
                   </>
                 )}
               </p>
-              <h1 className="font-anton text-4xl leading-[1] uppercase sm:text-5xl lg:text-6xl">
-                {post.title}
-              </h1>
               <p className="mt-6 text-lg leading-relaxed text-white/75 sm:text-xl">
                 {post.summary}
               </p>

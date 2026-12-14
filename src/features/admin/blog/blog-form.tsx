@@ -178,7 +178,7 @@ export default function BlogForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(submit, requireExternalUrl)}
-        className="space-y-12 [counter-reset:form-section]"
+        className="space-y-12"
         noValidate
       >
         <FormSection title="Post">

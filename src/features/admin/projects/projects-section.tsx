@@ -124,7 +124,6 @@ export default function ProjectsSection() {
                 >
                   <ProjectRow
                     project={project}
-                    index={index}
                     onEnter={() => showImage(index)}
                     onLeave={hideImage}
                   />

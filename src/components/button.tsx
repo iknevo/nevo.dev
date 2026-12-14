@@ -29,7 +29,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 /** Button styling, for elements that must look like a Button without being one (e.g. a TransitionLink). */
 export const buttonClasses = (variant: Variant = "primary", className?: string) =>
   cn(
-    "group py-4 px-8 inline-flex justify-center items-center gap-2 text-lg uppercase tracking-widest outline-none transition-colors relative overflow-hidden",
+    "group py-4 px-8 inline-flex justify-center items-center gap-2 text-lg outline-none transition-colors relative overflow-hidden",
     VARIANT_CLASSES[variant],
     className
   );

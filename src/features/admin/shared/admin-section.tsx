@@ -21,7 +21,7 @@ export default function AdminSection({ title, count, action, id, className, chil
           {title}
           {count !== undefined && (
             <span className="text-primary ml-2 align-top font-mono text-xs leading-none sm:ml-3 sm:text-sm">
-              ({count.toString().padStart(2, "0")})
+              ({count})
             </span>
           )}
         </h1>

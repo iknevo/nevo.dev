@@ -100,7 +100,7 @@ export default function FormSheet({
             </button>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain border-t border-white/10 px-6 py-8 [counter-reset:form-section] md:px-8">
+          <div className="flex-1 overflow-y-auto overscroll-contain border-t border-white/10 px-6 py-8 md:px-8">
             {children}
           </div>
 

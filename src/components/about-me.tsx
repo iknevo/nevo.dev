@@ -85,9 +85,7 @@ export default function AboutMe() {
                   key={fact.label}
                   className="slide-up-and-fade flex items-baseline justify-between gap-6 border-b border-white/10 py-3"
                 >
-                  <dt className="text-xs tracking-[0.12em] text-white/45 uppercase">
-                    {fact.label}
-                  </dt>
+                  <dt className="text-white/45">{fact.label}</dt>
                   <dd className="text-right text-white/85">{fact.value}</dd>
                 </div>
               ))}

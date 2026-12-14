@@ -238,7 +238,7 @@ export default function ProjectList() {
                     )}
                   >
                     <span className="text-primary min-w-0 overflow-hidden pl-3 font-mono text-sm whitespace-nowrap">
-                      ({projects.length.toString().padStart(2, "0")})
+                      ({projects.length})
                     </span>
                   </span>
                   <span

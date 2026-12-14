@@ -81,11 +81,11 @@ export default function Experiences() {
           <div className="grid gap-10">
             {experience.map((item) => (
               <div key={item._id} className="experience-item">
-                <p className="text-primary text-base md:text-lg">{item.company}</p>
-                <p className="mt-2 mb-3 max-w-3xl text-2xl leading-tight text-white md:text-4xl">
+                <p className="max-w-3xl text-2xl leading-tight text-white md:text-4xl">
                   {item.title}
                 </p>
-                <p className="font-mono text-sm text-white/50">
+                <p className="mt-3 text-base text-white/70 md:text-lg">{item.company}</p>
+                <p className="mt-1 font-mono text-sm text-white/50">
                   {item.startDate} - {item.endDate || "Present"}
                 </p>
               </div>

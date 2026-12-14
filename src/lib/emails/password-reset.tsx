@@ -36,11 +36,9 @@ const container: React.CSSProperties = {
 };
 
 const logo: React.CSSProperties = {
-  color: "#d84e2c",
+  color: "#a0a0a0",
   fontSize: "14px",
   fontWeight: "700",
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
   margin: "0 0 32px",
 };
 

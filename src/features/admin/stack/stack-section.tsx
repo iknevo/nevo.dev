@@ -135,9 +135,7 @@ export default function StackSection() {
                 <span className="font-anton text-3xl leading-none uppercase md:text-4xl">
                   {stackTypeLabels[type] ?? type}
                 </span>
-                <span className="text-primary font-mono text-xs">
-                  ({items.length.toString().padStart(2, "0")})
-                </span>
+                <span className="text-primary font-mono text-xs">({items.length})</span>
               </h2>
 
               <DndContext

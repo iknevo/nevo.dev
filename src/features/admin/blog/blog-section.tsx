@@ -7,7 +7,6 @@ import AdminSectionButton from "@/src/components/admin-section-button";
 import { BLOG_SOURCES } from "@/src/definitions/blog-validation";
 import {
   HiddenTag,
-  RowIndex,
   ViewLink,
   rowClasses,
   rowTitleClasses,
@@ -43,7 +42,7 @@ export default function BlogSection() {
 
           {!!posts?.length && (
             <ul className="border-t border-white/10">
-              {posts.map((post, index) => {
+              {posts.map((post) => {
                 const source = BLOG_SOURCES.find((option) => option.value === post.source)?.label;
                 const viewHref =
                   post.externalUrl || `/blog/post/${post.slug}${post.hide ? "?preview=1" : ""}`;
@@ -54,7 +53,6 @@ export default function BlogSection() {
                       aria-label={`Edit ${post.title}`}
                       className={cn(rowClasses, "no-cursor")}
                     >
-                      <RowIndex index={index} />
                       <span className="min-w-0 flex-1">
                         <span
                           className={cn(
