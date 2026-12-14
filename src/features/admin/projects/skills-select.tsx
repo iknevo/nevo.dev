@@ -345,7 +345,7 @@ export default function SkillsSelect({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => toggle(item.name)}
-                        className="hover:bg-accent focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
+                        className="hover:bg-accent no-cursor focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
                       >
                         <span
                           className={cn(
@@ -381,7 +381,7 @@ export default function SkillsSelect({
                   <button
                     type="button"
                     onClick={addCustom}
-                    className="hover:bg-accent focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
+                    className="hover:bg-accent no-cursor focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
                   >
                     <Plus className="text-muted-foreground size-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">Add &quot;{customName}&quot;</span>
