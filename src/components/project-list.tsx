@@ -11,15 +11,17 @@ import ProjectImageModal from "@/src/components/project-image-modal";
 import SectionTitle from "@/src/components/section-title";
 import { PROJECTS_INITIAL_COUNT } from "@/src/config/constants";
 import { useGetProjects } from "@/src/features/projects/api/use-get-projects";
+import {
+  saveProjectListPosition,
+  takeProjectListScroll,
+  wasProjectListExpanded,
+} from "@/src/lib/project-list-position";
 import { cn } from "@/src/lib/utils";
 
 import LoadError from "./load-error";
 import { LoaderSmall } from "./loader-small";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const SCROLL_KEY = "projects-scroll-y";
-const EXPANDED_KEY = "projects-expanded";
 
 const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -30,9 +32,7 @@ export default function ProjectList() {
   const restoredScrollRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [modal, setModal] = useState({ active: false, index: 0 });
-  const [expanded, setExpanded] = useState(
-    () => typeof window !== "undefined" && sessionStorage.getItem(EXPANDED_KEY) === "1"
-  );
+  const [expanded, setExpanded] = useState(wasProjectListExpanded);
 
   const hasMore = projects.length > PROJECTS_INITIAL_COUNT;
   const [collapsing, setCollapsing] = useState(false);
@@ -82,15 +82,10 @@ export default function ProjectList() {
   useLayoutEffect(() => {
     if (isLoading || restoredScrollRef.current) return;
 
-    sessionStorage.removeItem(EXPANDED_KEY);
-    const savedScroll = sessionStorage.getItem(SCROLL_KEY);
-    if (savedScroll === null) return;
-
-    const scrollY = Number(savedScroll);
-    if (!Number.isFinite(scrollY)) return;
+    const scrollY = takeProjectListScroll();
+    if (scrollY === null) return;
 
     restoredScrollRef.current = true;
-    sessionStorage.removeItem(SCROLL_KEY);
     requestAnimationFrame(() => window.scrollTo(0, scrollY));
   }, [isLoading]);
 
@@ -132,11 +127,6 @@ export default function ProjectList() {
 
   const handleLeave = () => {
     setModal((current) => ({ ...current, active: false }));
-  };
-
-  const saveScroll = () => {
-    sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
-    sessionStorage.setItem(EXPANDED_KEY, expanded ? "1" : "0");
   };
 
   const collapse = () => {
@@ -206,7 +196,7 @@ export default function ProjectList() {
                     project={project}
                     onEnter={handleEnter}
                     onLeave={handleLeave}
-                    onNavigate={saveScroll}
+                    onNavigate={() => saveProjectListPosition(expanded)}
                   />
                 ))}
               </ul>

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import TransitionLink from "@/src/components/transition-link";
 import { GENERAL_INFO, SOCIAL_LINKS } from "@/src/lib/data";
+import { clearProjectListPosition } from "@/src/lib/project-list-position";
 import { cn } from "@/src/lib/utils";
 
 const MENU_LINKS = [
@@ -108,6 +109,7 @@ export default function Navbar() {
     const isHome = pathname === "/" || pathname === "";
 
     if (!isHome) {
+      clearProjectListPosition();
       if (target === "#") {
         router.push("/");
       } else {
@@ -259,7 +261,10 @@ export default function Navbar() {
             <li>
               <TransitionLink
                 href="/blog"
-                onClick={closeMenu}
+                onClick={() => {
+                  clearProjectListPosition();
+                  closeMenu();
+                }}
                 className="focus-visible:outline-primary inline-flex items-center gap-1 capitalize decoration-1 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Blog
