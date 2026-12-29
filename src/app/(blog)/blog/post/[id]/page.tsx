@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 
 import PostPreview from "@/src/features/blog/post-preview";
-import { getPost } from "@/src/lib/server-api";
+import { getPost, notFoundOn404 } from "@/src/lib/server-api";
+import { shareMetadata } from "@/src/lib/share-metadata";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -19,6 +20,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       alternates: {
         canonical: `/blog/post/${post.slug}`,
       },
+      ...shareMetadata({
+        title: post.title,
+        description: post.summary,
+        path: `/blog/post/${post.slug}`,
+        image: post.image,
+        type: "article",
+      }),
       ...(post.hide && { robots: { index: false, follow: false } }),
     };
   } catch {
@@ -28,7 +36,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   }
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
+  const { preview } = await searchParams;
+  await notFoundOn404(getPost(id, preview === "1"));
   return <PostPreview id={id} />;
 }

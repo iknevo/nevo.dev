@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const TARGETS = "a:not(.no-cursor), button:not(.no-cursor):not(:disabled)";
+const TARGETS =
+  "a:not(.no-cursor, .no-cursor *), button:not(.no-cursor, .no-cursor *):not(:disabled)";
 const NATIVE_ZONES = [
   'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="hidden"])',
   "textarea",

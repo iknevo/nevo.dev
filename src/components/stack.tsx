@@ -72,8 +72,8 @@ export default function Stack() {
   );
 
   return (
-    <section id="my-stack" ref={containerRef}>
-      <div className="container">
+    <section id="my-stack">
+      <div className="container" ref={containerRef}>
         <SectionTitle title="My Stack" />
 
         {isLoading ? (
