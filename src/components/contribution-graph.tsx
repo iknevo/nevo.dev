@@ -66,7 +66,7 @@ function buildWeeks(calendar: ContributionCalendar): Week[] {
   const order = new Map(active.map((day, index) => [day.date, index]));
 
   let previousMonth = -1;
-  return calendar.weeks.map((week) => {
+  const weeks = calendar.weeks.map((week): Week => {
     const cells: (Cell | null)[] = Array(7).fill(null);
     let label = "";
 
@@ -102,6 +102,8 @@ function buildWeeks(calendar: ContributionCalendar): Week[] {
 
     return { label, cells };
   });
+
+  return weeks.map((week, index) => (weeks[index + 1]?.label ? { ...week, label: "" } : week));
 }
 
 function describe(count: number) {
