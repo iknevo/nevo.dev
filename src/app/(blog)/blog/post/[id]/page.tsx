@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 import PostPreview from "@/src/features/blog/post-preview";
-import { getPost } from "@/src/lib/server-api";
+import { getPost, notFoundOn404 } from "@/src/lib/server-api";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -28,7 +28,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   }
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
+  const { preview } = await searchParams;
+  await notFoundOn404(getPost(id, preview === "1"));
   return <PostPreview id={id} />;
 }

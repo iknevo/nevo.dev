@@ -1,9 +1,11 @@
 import "server-only";
 
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { app } from "@/src/app/api/[[...routes]]/route";
+import { ApiError } from "@/src/lib/api-error";
 
 type ServerFetchOptions = {
   withCookies?: boolean;
@@ -20,9 +22,20 @@ export async function serverFetch(path: string, { withCookies = false }: ServerF
   const res = await app.request(path, { headers: forwarded });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new Error(body?.message || body?.error || `Request failed with status ${res.status}`);
+    throw new ApiError(
+      body?.message || body?.error || `Request failed with status ${res.status}`,
+      res.status
+    );
   }
   return res.json();
+}
+
+export async function notFoundOn404(request: Promise<unknown>) {
+  try {
+    await request;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+  }
 }
 
 export const getPost = cache(async (id: string, withHidden: boolean) => {
