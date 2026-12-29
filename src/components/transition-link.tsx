@@ -24,6 +24,7 @@ export default function TransitionLink({ href, onClick, children, back = false, 
   const { contextSafe } = useGSAP(() => {});
 
   const handleLinkClick = contextSafe(async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     onClick?.(e);
 
