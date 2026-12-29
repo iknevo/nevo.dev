@@ -2,6 +2,7 @@ import { Metadata } from "next";
 
 import PostPreview from "@/src/features/blog/post-preview";
 import { getPost, notFoundOn404 } from "@/src/lib/server-api";
+import { shareMetadata } from "@/src/lib/share-metadata";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -19,6 +20,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       alternates: {
         canonical: `/blog/post/${post.slug}`,
       },
+      ...shareMetadata({
+        title: post.title,
+        description: post.summary,
+        path: `/blog/post/${post.slug}`,
+        image: post.image,
+        type: "article",
+      }),
       ...(post.hide && { robots: { index: false, follow: false } }),
     };
   } catch {
